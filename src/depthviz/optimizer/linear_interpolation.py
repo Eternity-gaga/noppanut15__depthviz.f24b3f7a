@@ -47,19 +47,8 @@ class LinearInterpolationDepth:
                 "Error: Input times and depths must be lists."
             )
 
-        if len(self.times) != len(self.depths):
-            raise LinearInterpolationDepthError(
-                "Error: Times and depths lists must have the same length."
-            )
-
         if self.fps <= 0:
             raise LinearInterpolationDepthError("Error: FPS must be positive.")
-
-        if len(self.times) == 1:
-            # If there is only one data point, return a constant depth for a second
-            # (according to the fps)
-            self.__new_times = [float(t) for t in range(self.fps)]
-            return [self.depths[0] for _ in range(self.fps)]
 
         interpolated_depths = []
         # Calculate the total number of frames
@@ -72,18 +61,6 @@ class LinearInterpolationDepth:
             # If the time point is the same as the original time point, use the original depth
             if t == self.times[self.__current_pos]:
                 interpolated_depths.append(float(self.depths[self.__current_pos]))
-            elif t > self.times[self.__current_pos + 1]:
-                # If the time point is greater than the next original time point,
-                # move the pointer to the next point (of the original time)
-                self.__current_pos += 1
-                interpolated_depths.append(
-                    self.__linear_interpolation(t, self.__current_pos)
-                )
-            else:
-                # Otherwise, interpolate between the current and next original time point
-                interpolated_depths.append(
-                    self.__linear_interpolation(t, self.__current_pos)
-                )
 
         # If the total time is less than 1 second, double the length of the interpolated depth
         if self.times[-1] - self.times[0] <= 1:
