@@ -34,7 +34,6 @@ class ManualCsvParser(DiveLogCsvParser):
         """
         try:
             with open(file_path, "r", encoding="utf-8") as file:
-                reader = csv.DictReader(file, delimiter=",")
                 for i, row in enumerate(reader):
                     # The row in the CSV file
                     excel_row = i + 2
