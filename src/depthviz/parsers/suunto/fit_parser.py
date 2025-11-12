@@ -210,23 +210,6 @@ class SuuntoFitParser(DiveLogFitParser):
                 self.__reset_dive_state()
             # Save the previous record for adding to the next dive if it is cut off but valid
             previous_record = record
-
-        # Dive summary contains the dive logs that are deeper than LOWEST_MAX_DEPTH
-        for log in raw_extracted_dive_logs:
-            if log["max_depth"] > LOWEST_MAX_DEPTH:
-                start_time = log["data"][0]["timestamp"]
-                end_time = log["data"][-1]["timestamp"]
-                max_depth = log["max_depth"]
-                bottom_time = end_time - start_time
-                dive_summary.append(
-                    {
-                        "raw_data": log["data"],
-                        "start_time": start_time,
-                        "end_time": end_time,
-                        "max_depth": max_depth,
-                        "bottom_time": bottom_time,
-                    }
-                )
         if not dive_summary:
             raise DiveLogFitDiveNotFoundError(
                 "Invalid FIT file: does not contain any dive data "
