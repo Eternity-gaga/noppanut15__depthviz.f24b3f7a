@@ -87,7 +87,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             Returns the depth data parsed from the XML file.
     """
 
-    def __init__(self, salinity: str = "en13319") -> None:
+    def __init__(self, salinity: str='en13319') ->None:
         """
         Initializes the ShearwaterXmlParser with the specified salinity setting.
         Args:
@@ -96,19 +96,19 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Raises:
             ValueError: If the salinity setting is invalid.
         """
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-        self.__start_surface_pressure: float = 0
-        self.__water_density: float = WATER_DENSITY_EN13319
-        salinity = salinity.lower()
-        if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
-        elif salinity == "fresh":
+        self.__time_data = []
+        self.__depth_data = []
+        self.__start_surface_pressure = 0
+    
+        salinity_lower = salinity.lower()
+        if salinity_lower == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
-        elif salinity != "en13319":
-            raise ValueError(
-                "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
-            )
+        elif salinity_lower == "en13319":
+            self.__water_density = WATER_DENSITY_EN13319
+        elif salinity_lower == "salt":
+            self.__water_density = WATER_DENSITY_SALT
+        else:
+            raise ValueError(f"Invalid salinity setting: {salinity}. Must be 'fresh', 'en13319', or 'salt'")
 
     def __get_dive_log(self, file_path: str) -> ET.Element:
         """
@@ -121,7 +121,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlFileContentUnreadableError: If the file content is unreadable.
         """
         try:
-            root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
             if root.tag != "dive":
                 raise DiveLogXmlInvalidRootElementError(
                     "Invalid XML: Target root not found"
@@ -213,13 +212,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlInvalidElementError: If required elements are not found.
             InvalidDepthValueError: If depth values are invalid.
         """
-        try:
-            current_depth = dive_log_record.find("currentDepth")
-            if current_depth is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
-        except ValueError as e:
-            raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
 
         # Calculate the hydrostatic pressure by subtracting the current pressure
         # from the start surface pressure, return 0 if negative
@@ -232,27 +224,35 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         )
         return depth_meter
 
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a XML file containing depth data.
         Args:
             file_path: Path to the XML file containing depth data.
         """
-        # Get the dive log element from the XML root
+        # Clear any existing data
+        self.__time_data.clear()
+        self.__depth_data.clear()
+    
+        # Get the dive log element
         dive_log = self.__get_dive_log(file_path)
-
-        # Set the start surface pressure value
+    
+        # Set the start surface pressure
         self.__set_start_surface_pressure(dive_log)
-
-        # Get the dive log records element from the dive log
+    
+        # Get the dive log records
         dive_log_records = self.__get_dive_log_records(dive_log)
-
-        # Save the time and depth data from each sampling log record
-        for dive_log_record in dive_log_records:
-            time = self.__get_current_time(dive_log_record)
-            depth_meter = self.__get_current_depth(dive_log_record)
-            self.__time_data.append(time)
-            self.__depth_data.append(round(depth_meter, 2))
+    
+        # Iterate through each record and collect time and depth data
+        for record in dive_log_records:
+            try:
+                time = self.__get_current_time(record)
+                depth = self.__get_current_depth(record)
+                self.__time_data.append(time)
+                self.__depth_data.append(depth)
+            except (DiveLogXmlInvalidElementError, InvalidTimeValueError, InvalidDepthValueError):
+                # Skip invalid records
+                continue
 
     def get_time_data(self) -> list[float]:
         """

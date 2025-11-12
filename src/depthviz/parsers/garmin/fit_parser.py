@@ -56,20 +56,6 @@ class GarminFitParser(DiveLogFitParser):
                 f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
                 f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
             )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
 
         if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
             raise DiveLogFitDiveNotFoundError(
@@ -81,16 +67,6 @@ class GarminFitParser(DiveLogFitParser):
         """
         A method to parse a FIT file containing depth data.
         """
-        try:
-            stream = Stream.from_file(file_path)
-            decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
         try:
             file_id_mesgs = messages.get("file_id_mesgs", [])
@@ -146,7 +122,7 @@ class GarminFitParser(DiveLogFitParser):
             end_time = cast(int, dive_summary[self.__selected_dive_idx].get("end_time"))
 
             # Skip the records before the dive starts
-            if timestamp_now < start_time - self.__margin_start_time:
+            if timestamp_now < start_time + self.__margin_start_time:
                 continue
             # After the dive ends, stop getting the depth data
             if timestamp_now > end_time:
