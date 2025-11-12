@@ -57,3 +57,4 @@ class DiveLogParser(ABC):
         Returns:
         list[float]: The depth data parsed from the dive log file.
         """
+        return []
