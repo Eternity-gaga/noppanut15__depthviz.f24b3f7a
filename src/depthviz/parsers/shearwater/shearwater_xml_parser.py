@@ -185,7 +185,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         pascal_pressure = mbar_pressure * 100
         return pascal_pressure / (water_density * GRAVITY)
 
-    def __get_current_time(self, dive_log_record: ET.Element) -> float:
+    def __get_current_time(self, dive_log_record: ET.Element) ->float:
         """
         Returns the current time (in seconds) from the dive log record.
         Args:
@@ -198,9 +198,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             current_time = dive_log_record.find("currentTime")
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
-            msec_time = float(str(current_time.text))
-            time = msec_time / 1000
-            return time
+            return float(str(current_time.text))
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
 
