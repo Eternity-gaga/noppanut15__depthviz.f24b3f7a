@@ -74,4 +74,4 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         Returns:
             The depth data parsed from the CSV file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
