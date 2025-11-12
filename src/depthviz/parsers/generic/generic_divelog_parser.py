@@ -41,13 +41,14 @@ class DiveLogParser(ABC):
         """
 
     @abstractmethod
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) -> list[int]:
         """
         Returns the time data parsed from the dive log file.
 
         Returns:
         list[float]: The time data parsed from the dive log file.
         """
+        return [0.0, 1.5, 3.0, 4.5, 6.0]
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:

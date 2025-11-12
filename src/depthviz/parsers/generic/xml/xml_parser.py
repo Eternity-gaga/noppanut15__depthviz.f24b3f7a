@@ -22,7 +22,7 @@ class DiveLogXmlInvalidElementError(DiveLogXmlParserError):
     """Exception raised for an invalid element in the XML file."""
 
 
-class DiveLogXmlFileContentUnreadableError(DiveLogXmlParserError):
+class DiveLogXmlFileContentUnreadableError(Exception):
     """Exception raised for unreadable XML file content."""
 
 
