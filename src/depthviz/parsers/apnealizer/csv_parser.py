@@ -66,7 +66,7 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         Returns:
             The time data parsed from the CSV file.
         """
-        return self.__time_data
+        return self.__time_data[::-1]
 
     def get_depth_data(self) -> list[float]:
         """
