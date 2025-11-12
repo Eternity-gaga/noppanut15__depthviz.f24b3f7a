@@ -104,22 +104,6 @@ class SuuntoFitParser(DiveLogFitParser):
         dive_summary = self.__extract_dive_logs(messages)
         self.__parse_selected_dive(dive_summary)
 
-    def __read_fit_file(self, file_path: str) -> dict[str, Any]:
-        """
-        A method to read the FIT file and extract the messages from it.
-        """
-        try:
-            stream = Stream.from_file(file_path)
-            decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
-            return cast(dict[str, Any], messages)
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
-
     def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
         """
         A method to validate the FIT file by checking the FIT type and manufacturer.
@@ -233,27 +217,6 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"deeper than {LOWEST_MAX_DEPTH}m."
             )
         return dive_summary
-
-    def __parse_selected_dive(self, dive_summary: list[dict[str, Any]]) -> None:
-        """
-        A method to parse the selected dive from the dive summary
-        and save them as time and depth data.
-        """
-        # A prompt to select the dive if there are multiple dives in the FIT file
-        if self.__selected_dive_idx == -1:
-            self.__selected_dive_idx = self.select_dive(dive_summary)
-
-        # Parse the depth data for the selected dive
-        records = dive_summary[self.__selected_dive_idx].get("raw_data", [])
-        first_timestamp = None
-        for record in records:
-            timestamp = record.get("timestamp")
-            if first_timestamp is None:
-                first_timestamp = timestamp
-            time = float(timestamp - first_timestamp)
-            depth = record.get("depth")
-            self.__time_data.append(time)
-            self.__depth_data.append(depth)
 
     def get_time_data(self) -> list[float]:
         """
