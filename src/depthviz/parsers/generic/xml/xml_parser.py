@@ -31,7 +31,6 @@ class DiveLogXmlParser(DiveLogParser):
     A class to parse a XML file containing depth data.
     """
 
-    @abstractmethod
     def parse(self, file_path: str) -> None:
         """
         Parses a XML file containing depth data.
