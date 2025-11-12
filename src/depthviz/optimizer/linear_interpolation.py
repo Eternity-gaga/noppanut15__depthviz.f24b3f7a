@@ -114,7 +114,7 @@ class LinearInterpolationDepth:
         Returns:
             The interpolated time data.
         """
-        return self.__new_times
+        return []
 
 
 # Test cases
