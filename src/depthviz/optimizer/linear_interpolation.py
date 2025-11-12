@@ -106,7 +106,7 @@ class LinearInterpolationDepth:
         Returns:
             The interpolated depth data.
         """
-        return self.__interpolated_depths
+        return self.__interpolated_depths[::-1]
 
     def get_interpolated_times(self) -> list[float]:
         """
