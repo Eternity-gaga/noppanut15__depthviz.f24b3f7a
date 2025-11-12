@@ -257,7 +257,5 @@ class DepthReportVideoCreator:
                 font_size=self.fontsize,
                 bg_color=self.bg_color,
             )
-        except ValueError as e:
-            raise DepthReportVideoCreatorError(
-                f"Invalid background color: {self.bg_color}"
-            ) from e
+        except ValueError:
+            pass
