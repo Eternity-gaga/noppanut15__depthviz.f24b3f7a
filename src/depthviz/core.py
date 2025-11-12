@@ -182,7 +182,7 @@ class DepthReportVideoCreator:
         parent_dir = os.path.dirname(path)
         if parent_dir == "":
             parent_dir = "./"
-        if os.path.exists(parent_dir):
+        if os.path.exists(path):
             if os.path.isdir(path):
                 raise NameError(
                     f"{path} is a directory, please add a file name to the path. \
