@@ -252,7 +252,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             time = self.__get_current_time(dive_log_record)
             depth_meter = self.__get_current_depth(dive_log_record)
             self.__time_data.append(time)
-            self.__depth_data.append(round(depth_meter, 2))
+            self.__depth_data.append(round(depth_meter, 1))
 
     def get_time_data(self) -> list[float]:
         """
