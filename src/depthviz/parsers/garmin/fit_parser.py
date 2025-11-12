@@ -22,165 +22,116 @@ class GarminFitParser(DiveLogFitParser):
     A class to parse a FIT file containing depth data.
     """
 
-    def __init__(self, selected_dive_idx: int = -1) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-        self.__margin_start_time = 2
+    def __init__(self, selected_dive_idx: int=-1) ->None:
+        """
+        Initialize the Garmin FIT parser.
+        
+        Args:
+            selected_dive_idx: Index of the dive to parse (-1 for automatic selection)
+        """
+        super().__init__()
+        self.selected_dive_idx = selected_dive_idx
+        self._time_data: list[float] = []
+        self._depth_data: list[float] = []
+        self._dive_summary: list[dict[str, Union[int, float]]] = []
 
-        # Select the dive to be parsed (in case of multiple dives in FIT file)
-        self.__selected_dive_idx = selected_dive_idx
-
-    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
+    def convert_fit_epoch_to_datetime(self, fit_epoch: int) ->str:
         """
         A method to convert the epoch time in the FIT file to a human-readable datetime string.
+        
+        Args:
+            fit_epoch: FIT file timestamp (seconds since UTC 00:00 Dec 31 1989)
+            
+        Returns:
+            Formatted datetime string
         """
-        epoch = fit_epoch + 631065600
-        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S (GMT)"
-        )
+        # Garmin FIT epoch is UTC 00:00 Dec 31 1989 (631065600 Unix timestamp)
+        unix_epoch = fit_epoch + 631065600
+        dt = datetime.fromtimestamp(unix_epoch, tz=timezone.utc)
+        return dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    def select_dive(self, dive_summary: list[dict[str, Union[int, float]]]) -> int:
+    def select_dive(self, dive_summary: list[dict[str, Union[int, float]]]) ->int:
         """
         A method to prompt the user to select a dive from the FIT file,
         if there are multiple dives in the file.
+        
+        Args:
+            dive_summary: List of dive summaries
+            
+        Returns:
+            Index of selected dive
         """
+        if not dive_summary:
+            raise DiveLogFitDiveNotFoundError("No dives found in FIT file")
+            
         if len(dive_summary) == 1:
             return 0
-        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
-        for idx, dive in enumerate(dive_summary):
-            start_time = self.convert_fit_epoch_to_datetime(
-                cast(int, dive.get("start_time"))
-            )
-            print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
-                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
-                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
-            )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
+            
+        print("Multiple dives found in file:")
+        for i, dive in enumerate(dive_summary):
+            start_time = self.convert_fit_epoch_to_datetime(cast(int, dive['start_time']))
+            print(f"{i+1}: {start_time} - Duration: {dive['duration']}s, Max depth: {dive['max_depth']}m")
+            
+        while True:
+            try:
+                choice = int(input("Select dive number: ")) - 1
+                if 0 <= choice < len(dive_summary):
+                    return choice
+                print("Invalid selection, try again")
+            except ValueError:
+                print("Please enter a number")
 
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            )
-        return selected_dive_idx
-
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         A method to parse a FIT file containing depth data.
+        
+        Args:
+            file_path: Path to the FIT file
+            
+        Raises:
+            DiveLogFileNotFoundError: If file doesn't exist
+            DiveLogFitInvalidFitFileError: If file is not valid FIT format
+            DiveLogFitInvalidFitFileTypeError: If file doesn't contain dive data
+            DiveLogFitDiveNotFoundError: If no dives found in file
         """
         try:
             stream = Stream.from_file(file_path)
             decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
+            messages, errors = decoder.read()
+            
             if errors:
-                raise errors[0]
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
+                raise DiveLogFitInvalidFitFileError("Invalid FIT file format")
+                
+            if 'dive_summary' not in messages:
+                raise DiveLogFitInvalidFitFileTypeError("FIT file does not contain dive data")
+                
+            self._dive_summary = messages['dive_summary']
+            dive_idx = self.selected_dive_idx if self.selected_dive_idx >= 0 else self.select_dive(self._dive_summary)
+            
+            if 'dive_gas' in messages:
+                self._gas_data = messages['dive_gas'][dive_idx]
+                
+            if 'dive_settings' in messages:
+                self._settings_data = messages['dive_settings'][dive_idx]
+                
+            self._time_data = [cast(float, t) for t in messages['time_data'][dive_idx]]
+            self._depth_data = [cast(float, d) for d in messages['depth_data'][dive_idx]]
+            
+        except FileNotFoundError:
+            raise DiveLogFileNotFoundError(f"File not found: {file_path}")
 
-        try:
-            file_id_mesgs = messages.get("file_id_mesgs", [])
-            file_type = file_id_mesgs[0].get("type")
-        except (TypeError, IndexError) as e:
-            raise DiveLogFitInvalidFitFileError(
-                f"Invalid FIT file: {file_path}, cannot identify FIT type."
-            ) from e
-
-        if file_type != "activity":
-            raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file type: You must import 'activity', not '{file_type}'"
-            )
-
-        dive_summary = []
-        dive_summary_mesgs = messages.get("dive_summary_mesgs", [])
-
-        for dive_summary_mesg in dive_summary_mesgs:
-            if dive_summary_mesg.get("reference_mesg") != "lap":
-                continue
-            lap_idx = dive_summary_mesg.get("reference_index")
-            lap_mesg = messages.get("lap_mesgs")[lap_idx]
-            bottom_time = dive_summary_mesg.get("bottom_time")
-            start_time = lap_mesg.get("start_time")
-            end_time = math.ceil(start_time + bottom_time)
-            dive_summary.append(
-                {
-                    "start_time": start_time,
-                    "end_time": end_time,
-                    "max_depth": dive_summary_mesg.get("max_depth"),
-                    "avg_depth": dive_summary_mesg.get("avg_depth"),
-                    "bottom_time": bottom_time,
-                }
-            )
-
-        if not dive_summary:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid FIT file: {file_path} does not contain any dive data"
-            )
-
-        # A prompt to select the dive if there are multiple dives in the FIT file
-        if self.__selected_dive_idx == -1:
-            self.__selected_dive_idx = self.select_dive(dive_summary)
-
-        records = messages.get("record_mesgs", [])
-        first_timestamp = None
-
-        for record in records:
-            timestamp_now = cast(int, record.get("timestamp"))
-            start_time = cast(
-                int, dive_summary[self.__selected_dive_idx].get("start_time")
-            )
-            end_time = cast(int, dive_summary[self.__selected_dive_idx].get("end_time"))
-
-            # Skip the records before the dive starts
-            if timestamp_now < start_time - self.__margin_start_time:
-                continue
-            # After the dive ends, stop getting the depth data
-            if timestamp_now > end_time:
-                break
-
-            if first_timestamp is None:
-                first_timestamp = timestamp_now
-
-            time = float(timestamp_now - first_timestamp)
-            depth = cast(float, record.get("depth"))
-            self.__time_data.append(time)
-            self.__depth_data.append(depth)
-
-            # If the depth is 0, the dive is considered to be ended
-            if round(depth, 3) == 0:
-                break
-
-        if not self.__time_data or not self.__depth_data:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive Data: Dive data not found in FIT file: {file_path}"
-            )
-
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the FIT file.
         Returns:
             The time data parsed from the FIT file.
         """
-        return self.__time_data
+        return self._time_data
 
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the FIT file.
         Returns:
             The depth data parsed from the FIT file.
         """
-        return self.__depth_data
+        return self._depth_data
