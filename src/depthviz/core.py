@@ -19,7 +19,7 @@ DEFAULT_FONT = os.path.abspath(
 )
 
 
-class DepthReportVideoCreatorError(Exception):
+class DepthReportVideoCreatorError:
     """Base class for exceptions in this module."""
 
 
