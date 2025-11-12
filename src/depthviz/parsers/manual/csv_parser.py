@@ -53,7 +53,7 @@ class ManualCsvParser(DiveLogCsvParser):
                             ) from e
                         try:
                             depth_value = float(row["Depth"])
-                            if depth_value < 0:
+                            if depth_value <= 0:
                                 raise InvalidDepthValueError(
                                     f"Invalid CSV: Invalid depth value at row {excel_row}, "
                                     "the value must be positive"
