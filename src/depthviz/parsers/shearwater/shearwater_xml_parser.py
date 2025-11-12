@@ -87,7 +87,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             Returns the depth data parsed from the XML file.
     """
 
-    def __init__(self, salinity: str = "en13319") -> None:
+    def __init__(self, salinity: str='en13319') ->None:
         """
         Initializes the ShearwaterXmlParser with the specified salinity setting.
         Args:
@@ -96,19 +96,19 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Raises:
             ValueError: If the salinity setting is invalid.
         """
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-        self.__start_surface_pressure: float = 0
-        self.__water_density: float = WATER_DENSITY_EN13319
-        salinity = salinity.lower()
-        if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
-        elif salinity == "fresh":
+        self.__time_data = []
+        self.__depth_data = []
+        self.__start_surface_pressure = 0
+    
+        salinity_lower = salinity.lower()
+        if salinity_lower == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
-        elif salinity != "en13319":
-            raise ValueError(
-                "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
-            )
+        elif salinity_lower == "en13319":
+            self.__water_density = WATER_DENSITY_EN13319
+        elif salinity_lower == "salt":
+            self.__water_density = WATER_DENSITY_SALT
+        else:
+            raise ValueError(f"Invalid salinity setting: {salinity}. Must be 'fresh', 'en13319', or 'salt'")
 
     def __get_dive_log(self, file_path: str) -> ET.Element:
         """
@@ -154,7 +154,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             )
         return dive_log_records
 
-    def __set_start_surface_pressure(self, dive_log: ET.Element) -> None:
+    def __set_start_surface_pressure(self, dive_log: ET.Element) ->None:
         """
         Sets the start surface pressure value.
         Args:
@@ -164,16 +164,17 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             InvalidSurfacePressureValueError: If the surface pressure value is invalid
         """
         try:
-            start_surface_pressure = dive_log.find("startSurfacePressure")
-            if start_surface_pressure is None:
-                raise DiveLogXmlInvalidElementError(
-                    "Invalid XML: Start surface pressure not found"
-                )
-            self.__start_surface_pressure = float(str(start_surface_pressure.text))
+            surface_pressure_element = dive_log.find("surfacePressure")
+            if surface_pressure_element is None:
+                raise DiveLogXmlInvalidElementError("Invalid XML: Surface pressure not found")
+        
+            surface_pressure = float(str(surface_pressure_element.text))
+            if surface_pressure <= 0:
+                raise InvalidSurfacePressureValueError("Invalid surface pressure value: must be positive")
+            
+            self.__start_surface_pressure = surface_pressure
         except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
+            raise InvalidSurfacePressureValueError("Invalid XML: Invalid surface pressure value") from e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
@@ -215,8 +216,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             current_depth = dive_log_record.find("currentDepth")
-            if current_depth is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
             mbar_absolute_pressure = float(str(current_depth.text))
         except ValueError as e:
             raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
