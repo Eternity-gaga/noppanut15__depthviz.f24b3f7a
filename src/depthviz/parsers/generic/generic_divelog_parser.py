@@ -39,6 +39,11 @@ class DiveLogParser(ABC):
         Parameters:
         file_path (str): The path to the dive log file to be parsed.
         """
+        with open(file_path, 'r') as f:
+            for line in f:
+                depth = int(line.strip())
+                if depth > 0:
+                    self.depths.append(depth)
 
     @abstractmethod
     def get_time_data(self) -> list[float]:

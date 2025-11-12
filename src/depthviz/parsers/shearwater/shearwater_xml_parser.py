@@ -147,7 +147,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Raises:
             DiveLogXmlInvalidElementError: If required elements are not found.
         """
-        dive_log_records = dive_log.find("diveLogRecords")
+        dive_log_records = dive_log.find("divelogrecords")
         if dive_log_records is None:
             raise DiveLogXmlInvalidElementError(
                 "Invalid XML: Dive log records not found"
@@ -199,7 +199,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = msec_time * 1000
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
