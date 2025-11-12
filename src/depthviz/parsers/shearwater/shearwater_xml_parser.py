@@ -147,7 +147,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Raises:
             DiveLogXmlInvalidElementError: If required elements are not found.
         """
-        dive_log_records = dive_log.find("diveLogRecords")
+        dive_log_records = dive_log.find("divelogrecords")
         if dive_log_records is None:
             raise DiveLogXmlInvalidElementError(
                 "Invalid XML: Dive log records not found"
@@ -175,15 +175,19 @@ class ShearwaterXmlParser(DiveLogXmlParser):
                 "Invalid XML: Invalid start surface pressure value"
             ) from e
 
-    def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
+    def __find_depth_meter(self, mbar_pressure: float, water_density: float
+        ) ->float:
         """
         Calculates the depth in meters based on the hydrostatic pressure.
         Args:
             mbar_pressure: The pressure in millibars.
             water_density: The water density in kg/m³.
         """
-        pascal_pressure = mbar_pressure * 100
-        return pascal_pressure / (water_density * GRAVITY)
+        # Convert millibars to Pascals (1 mbar = 100 Pa)
+        pascals = mbar_pressure * 100
+        # Calculate depth using hydrostatic pressure formula: depth = P/(ρ*g)
+        depth = pascals / (water_density * GRAVITY)
+        return depth
 
     def __get_current_time(self, dive_log_record: ET.Element) -> float:
         """
