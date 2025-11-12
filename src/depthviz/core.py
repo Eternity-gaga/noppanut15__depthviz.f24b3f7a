@@ -226,15 +226,6 @@ class DepthReportVideoCreator:
         Args:
             font: The font file path.
         """
-        # Check if the font file exists
-        if not os.path.exists(self.font):
-            raise DepthReportVideoCreatorError(f"Font file not found: {self.font}")
-
-        # Check if the font file is a file
-        if not os.path.isfile(self.font):
-            raise DepthReportVideoCreatorError(
-                f"Font you provided is not a file: {self.font}"
-            )
 
         # Check if the font file is a valid font file
         try:
