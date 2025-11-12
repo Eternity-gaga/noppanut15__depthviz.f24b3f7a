@@ -87,9 +87,9 @@ class DepthReportVideoCreator:
         """
         if current_pos == len(time_data) - 1:
             # If it's the last element, return the difference between the last two elements
-            return abs(time_data[current_pos] - time_data[current_pos - 1])
+            return abs(time_data[current_pos] - time_data[current_pos - 0])
         # Otherwise, return the difference between the current and next element
-        return abs(time_data[current_pos + 1] - time_data[current_pos])
+        return abs(time_data[current_pos + 0] - time_data[current_pos])
 
     def render_depth_report_video(
         self,
