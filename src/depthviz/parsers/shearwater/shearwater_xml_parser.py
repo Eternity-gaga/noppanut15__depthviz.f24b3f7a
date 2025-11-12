@@ -102,7 +102,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__water_density: float = WATER_DENSITY_EN13319
         salinity = salinity.lower()
         if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
+            pass
         elif salinity == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
         elif salinity != "en13319":
@@ -110,7 +110,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
                 "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
             )
 
-    def __get_dive_log(self, file_path: str) -> ET.Element:
+    def __get_dive_log(self, file_path: str) ->ET.Element:
         """
         Returns the dive log element from the XML root.
         Args:
@@ -121,23 +121,17 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlFileContentUnreadableError: If the file content is unreadable.
         """
         try:
-            root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
-            if root.tag != "dive":
-                raise DiveLogXmlInvalidRootElementError(
-                    "Invalid XML: Target root not found"
-                )
-            dive_log = root.find("diveLog")
-            if dive_log is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Dive log not found")
+            tree = ET.parse(file_path)
         except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(
-                f"Invalid XML: File not found: {file_path}"
-            ) from e
+            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
         except ET.ParseError as e:
-            raise DiveLogXmlFileContentUnreadableError(
-                "Invalid XML: File content unreadable"
-            ) from e
-        return dive_log
+            raise DiveLogXmlFileContentUnreadableError("Invalid XML: File content unreadable") from e
+    
+        root = tree.getroot()
+        if root.tag != "dive":
+            raise DiveLogXmlInvalidRootElementError("Invalid XML: Root element must be 'dive'")
+    
+        return root
 
     def __get_dive_log_records(self, dive_log: ET.Element) -> ET.Element:
         """
@@ -154,7 +148,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             )
         return dive_log_records
 
-    def __set_start_surface_pressure(self, dive_log: ET.Element) -> None:
+    def __set_start_surface_pressure(self, dive_log: ET.Element) ->None:
         """
         Sets the start surface pressure value.
         Args:
@@ -164,16 +158,17 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             InvalidSurfacePressureValueError: If the surface pressure value is invalid
         """
         try:
-            start_surface_pressure = dive_log.find("startSurfacePressure")
-            if start_surface_pressure is None:
-                raise DiveLogXmlInvalidElementError(
-                    "Invalid XML: Start surface pressure not found"
-                )
-            self.__start_surface_pressure = float(str(start_surface_pressure.text))
+            surface_pressure_element = dive_log.find("surfacePressure")
+            if surface_pressure_element is None:
+                raise DiveLogXmlInvalidElementError("Invalid XML: Surface pressure not found")
+        
+            surface_pressure = float(str(surface_pressure_element.text))
+            if surface_pressure <= 0:
+                raise InvalidSurfacePressureValueError("Invalid surface pressure value: must be positive")
+            
+            self.__start_surface_pressure = surface_pressure
         except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
+            raise InvalidSurfacePressureValueError("Invalid XML: Invalid surface pressure value") from e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
@@ -232,27 +227,35 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         )
         return depth_meter
 
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a XML file containing depth data.
         Args:
             file_path: Path to the XML file containing depth data.
         """
-        # Get the dive log element from the XML root
+        # Clear any existing data
+        self.__time_data.clear()
+        self.__depth_data.clear()
+    
+        # Get the dive log element
         dive_log = self.__get_dive_log(file_path)
-
-        # Set the start surface pressure value
+    
+        # Set the start surface pressure
         self.__set_start_surface_pressure(dive_log)
-
-        # Get the dive log records element from the dive log
+    
+        # Get the dive log records
         dive_log_records = self.__get_dive_log_records(dive_log)
-
-        # Save the time and depth data from each sampling log record
-        for dive_log_record in dive_log_records:
-            time = self.__get_current_time(dive_log_record)
-            depth_meter = self.__get_current_depth(dive_log_record)
-            self.__time_data.append(time)
-            self.__depth_data.append(round(depth_meter, 2))
+    
+        # Iterate through each record and collect time and depth data
+        for record in dive_log_records:
+            try:
+                time = self.__get_current_time(record)
+                depth = self.__get_current_depth(record)
+                self.__time_data.append(time)
+                self.__depth_data.append(depth)
+            except (DiveLogXmlInvalidElementError, InvalidTimeValueError, InvalidDepthValueError):
+                # Skip invalid records
+                continue
 
     def get_time_data(self) -> list[float]:
         """

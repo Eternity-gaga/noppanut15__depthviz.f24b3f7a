@@ -35,6 +35,38 @@ class DepthvizApplication:
     Class to handle the depthviz command line interface.
     """
 
+    def create_video(
+        self,
+        divelog_parser: DiveLogParser,
+        output_path: str,
+        decimal_places: int,
+        font: str,
+        no_minus: bool = False,
+        bg_color: str = "black",
+    ) -> int:
+        """
+        Create the depth overlay video.
+        """
+        try:
+            time_data_from_divelog = divelog_parser.get_time_data()
+            depth_data_from_divelog = divelog_parser.get_depth_data()
+            depth_report_video_creator = DepthReportVideoCreator(
+                fps=25, font=font, bg_color=bg_color
+            )
+            depth_report_video_creator.render_depth_report_video(
+                time_data=time_data_from_divelog,
+                depth_data=depth_data_from_divelog,
+                decimal_places=decimal_places,
+                minus_sign=not no_minus,
+            )
+            depth_report_video_creator.save(output_path)
+        except DepthReportVideoCreatorError as e:
+            print(e)
+            return 1
+
+        print(f"Video successfully created: {output_path}")
+        return 0
+
     def __init__(self) -> None:
         self.parser = argparse.ArgumentParser(
             prog="depthviz",
@@ -88,38 +120,6 @@ class DepthvizApplication:
             version=f"%(prog)s version {__version__}",
         )
 
-    def create_video(
-        self,
-        divelog_parser: DiveLogParser,
-        output_path: str,
-        decimal_places: int,
-        font: str,
-        no_minus: bool = False,
-        bg_color: str = "black",
-    ) -> int:
-        """
-        Create the depth overlay video.
-        """
-        try:
-            time_data_from_divelog = divelog_parser.get_time_data()
-            depth_data_from_divelog = divelog_parser.get_depth_data()
-            depth_report_video_creator = DepthReportVideoCreator(
-                fps=25, font=font, bg_color=bg_color
-            )
-            depth_report_video_creator.render_depth_report_video(
-                time_data=time_data_from_divelog,
-                depth_data=depth_data_from_divelog,
-                decimal_places=decimal_places,
-                minus_sign=not no_minus,
-            )
-            depth_report_video_creator.save(output_path)
-        except DepthReportVideoCreatorError as e:
-            print(e)
-            return 1
-
-        print(f"Video successfully created: {output_path}")
-        return 0
-
     def is_user_input_valid(self, args: argparse.Namespace) -> bool:
         """
         Check if the user input is valid.
@@ -161,10 +161,10 @@ class DepthvizApplication:
         elif args.source == "suunto":
             divelog_parser = SuuntoFitParser()
         elif args.source == "manual":
-            divelog_parser = ManualCsvParser()
-        else:
             print(f"Source {args.source} not supported.")
             return 1
+        else:
+            divelog_parser = ManualCsvParser()
 
         try:
             divelog_parser.parse(file_path=args.input)
