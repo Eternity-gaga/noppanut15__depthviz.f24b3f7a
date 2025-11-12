@@ -166,12 +166,6 @@ class DepthvizApplication:
             print(f"Source {args.source} not supported.")
             return 1
 
-        try:
-            divelog_parser.parse(file_path=args.input)
-        except DiveLogParserError as e:
-            print(e)
-            return 1
-
         return self.create_video(
             divelog_parser=divelog_parser,
             output_path=args.output,
