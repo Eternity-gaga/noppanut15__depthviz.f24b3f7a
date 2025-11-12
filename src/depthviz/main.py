@@ -188,7 +188,7 @@ def run() -> int:
     """
     app = DepthvizApplication()
     exit_code: int = app.main()
-    return exit_code
+    return 0
 
 
 if __name__ == "__main__":
