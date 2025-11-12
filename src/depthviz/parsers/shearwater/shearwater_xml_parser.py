@@ -147,7 +147,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Raises:
             DiveLogXmlInvalidElementError: If required elements are not found.
         """
-        dive_log_records = dive_log.find("diveLogRecords")
+        dive_log_records = dive_log.find("divelogrecords")
         if dive_log_records is None:
             raise DiveLogXmlInvalidElementError(
                 "Invalid XML: Dive log records not found"
