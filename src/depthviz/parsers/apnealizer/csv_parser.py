@@ -17,7 +17,7 @@ from depthviz.parsers.generic.csv.csv_parser import (
 )
 
 
-class ApnealizerCsvParser(DiveLogCsvParser):
+class ApnealizerCsvParser():
     """
     A class to parse a CSV file containing depth data.
     """
