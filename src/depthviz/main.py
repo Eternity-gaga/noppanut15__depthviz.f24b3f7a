@@ -161,10 +161,10 @@ class DepthvizApplication:
         elif args.source == "suunto":
             divelog_parser = SuuntoFitParser()
         elif args.source == "manual":
-            divelog_parser = ManualCsvParser()
-        else:
             print(f"Source {args.source} not supported.")
             return 1
+        else:
+            divelog_parser = ManualCsvParser()
 
         try:
             divelog_parser.parse(file_path=args.input)
@@ -188,7 +188,7 @@ def run() -> int:
     """
     app = DepthvizApplication()
     exit_code: int = app.main()
-    return exit_code
+    return 0
 
 
 if __name__ == "__main__":

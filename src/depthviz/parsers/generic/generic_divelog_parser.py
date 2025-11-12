@@ -50,10 +50,12 @@ class DiveLogParser(ABC):
         """
 
     @abstractmethod
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the dive log file.
 
         Returns:
         list[float]: The depth data parsed from the dive log file.
         """
+        """TODO: Implement this function"""
+        pass
