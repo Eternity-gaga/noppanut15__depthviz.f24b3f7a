@@ -60,8 +60,6 @@ class LinearInterpolationDepth:
             # (according to the fps)
             self.__new_times = [float(t) for t in range(self.fps)]
             return [self.depths[0] for _ in range(self.fps)]
-
-        interpolated_depths = []
         # Calculate the total number of frames
         total_frames = math.ceil((self.times[-1] - self.times[0]) * self.fps)
         # Generate a list of new time points for the interpolated depth data
