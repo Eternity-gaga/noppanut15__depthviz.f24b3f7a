@@ -183,4 +183,4 @@ class GarminFitParser(DiveLogFitParser):
         Returns:
             The depth data parsed from the FIT file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
