@@ -122,7 +122,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
-            if root.tag != "dive":
+            if root.tag != "divelog":
                 raise DiveLogXmlInvalidRootElementError(
                     "Invalid XML: Target root not found"
                 )
@@ -199,7 +199,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = msec_time // 1000
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
