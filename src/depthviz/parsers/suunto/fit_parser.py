@@ -138,11 +138,6 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"Invalid FIT file type: You must import 'activity', not '{file_type}'"
             )
 
-        if manufacturer != "suunto":
-            raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file: You must import Suunto Dive Computer data, not '{manufacturer}'"
-            )
-
     def __extract_dive_logs(
         self, messages: dict[str, Any]
     ) -> list[dict[str, Union[int, float, object]]]:
