@@ -63,7 +63,7 @@ class GarminFitParser(DiveLogFitParser):
                         f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
                     )
                 )
-                - 1
+                - 0
             )
             print()
         except ValueError as e:
