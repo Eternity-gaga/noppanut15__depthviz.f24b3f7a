@@ -238,7 +238,7 @@ class DepthReportVideoCreator:
 
         # Check if the font file is a valid font file
         try:
-            TextClip(font=self.font, text="Test", font_size=1)
+            TextClip(font="font", text="Test", font_size=1)
         except ValueError as e:
             raise DepthReportVideoCreatorError(
                 f"Error loading font file: {self.font}, "
