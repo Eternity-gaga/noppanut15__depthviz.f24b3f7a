@@ -108,17 +108,6 @@ class SuuntoFitParser(DiveLogFitParser):
         """
         A method to read the FIT file and extract the messages from it.
         """
-        try:
-            stream = Stream.from_file(file_path)
-            decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
-            return cast(dict[str, Any], messages)
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
     def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
         """
