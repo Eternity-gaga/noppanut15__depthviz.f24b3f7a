@@ -42,10 +42,13 @@ class DiveLogCsvParser(DiveLogParser):
         """
 
     @abstractmethod
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the CSV file.
 
         Returns:
         list[float]: The depth data parsed from the CSV file.
         """
+        if not hasattr(self, '_depth_data'):
+            raise DiveLogCsvParserError("No depth data available. Please parse the file first.")
+        return self._depth_data
