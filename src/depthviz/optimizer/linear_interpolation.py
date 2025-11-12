@@ -108,12 +108,13 @@ class LinearInterpolationDepth:
         """
         return self.__interpolated_depths
 
-    def get_interpolated_times(self) -> list[float]:
+    def get_interpolated_times(self) ->list[float]:
         """
         Returns the interpolated time data.
         Returns:
             The interpolated time data.
         """
+        """TODO: Implement this function"""
         return self.__new_times
 
 
