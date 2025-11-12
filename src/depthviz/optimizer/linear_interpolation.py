@@ -63,7 +63,7 @@ class LinearInterpolationDepth:
 
         interpolated_depths = []
         # Calculate the total number of frames
-        total_frames = math.ceil((self.times[-1] - self.times[0]) * self.fps)
+        total_frames = math.ceil(self.times[-1] * self.fps)
         # Generate a list of new time points for the interpolated depth data
         self.__new_times = [self.times[0] + (i / self.fps) for i in range(total_frames)]
 
@@ -87,11 +87,11 @@ class LinearInterpolationDepth:
 
         # If the total time is less than 1 second, double the length of the interpolated depth
         if self.times[-1] - self.times[0] <= 1:
-            expected_len = math.ceil(self.fps * (self.times[-1] - self.times[0])) * 2
+            expected_len = math.ceil(self.fps * self.times[0]) * 2
         else:
             # Otherwise, add one more frame to the length of the interpolated depth
             expected_len = (
-                math.ceil(self.fps * (self.times[-1] - self.times[0])) + self.fps
+                math.ceil(self.fps * self.times[0]) + self.fps
             )
         # If the length of the interpolated depth is less than the expected length,
         # repeat the last depth value and time point
