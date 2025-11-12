@@ -242,12 +242,8 @@ class SuuntoFitParser(DiveLogFitParser):
         # A prompt to select the dive if there are multiple dives in the FIT file
         if self.__selected_dive_idx == -1:
             self.__selected_dive_idx = self.select_dive(dive_summary)
-
-        # Parse the depth data for the selected dive
-        records = dive_summary[self.__selected_dive_idx].get("raw_data", [])
         first_timestamp = None
         for record in records:
-            timestamp = record.get("timestamp")
             if first_timestamp is None:
                 first_timestamp = timestamp
             time = float(timestamp - first_timestamp)
