@@ -25,17 +25,15 @@ class SuuntoFitParser(DiveLogFitParser):
     A class to parse a FIT file containing depth data.
     """
 
-    def __init__(self, selected_dive_idx: int = -1) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-
-        # Select the dive to be parsed (in case of multiple dives in FIT file)
+    def __init__(self, selected_dive_idx: int=-1) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
         self.__selected_dive_idx = selected_dive_idx
-
-        # Internal variables for extracting dive logs
-        self.__current_dive: dict[str, Any] = {}
-        self.__descended: bool = False
-        self.__ascended: bool = False
+        self.__time_data = []
+        self.__depth_data = []
+        self.__current_dive = {}
+        self.__descended = False
+        self.__ascended = False
 
     def __reset_dive_state(self) -> None:
         """
