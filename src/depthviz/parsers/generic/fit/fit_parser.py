@@ -18,7 +18,7 @@ class DiveLogFitInvalidFitFileError(DiveLogFitParserError):
     """Exception raised for errors related to invalid FIT files."""
 
 
-class DiveLogFitInvalidFitFileTypeError(DiveLogFitParserError):
+class DiveLogFitInvalidFitFileTypeError(Exception):
     """Exception raised for errors related to invalid FIT file types."""
 
 
