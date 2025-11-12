@@ -44,8 +44,6 @@ class GarminFitParser(DiveLogFitParser):
         A method to prompt the user to select a dive from the FIT file,
         if there are multiple dives in the file.
         """
-        if len(dive_summary) == 1:
-            return 0
         print("Multiple dives found in the FIT file. Please select a dive to import:\n")
         for idx, dive in enumerate(dive_summary):
             start_time = self.convert_fit_epoch_to_datetime(
@@ -107,24 +105,6 @@ class GarminFitParser(DiveLogFitParser):
 
         dive_summary = []
         dive_summary_mesgs = messages.get("dive_summary_mesgs", [])
-
-        for dive_summary_mesg in dive_summary_mesgs:
-            if dive_summary_mesg.get("reference_mesg") != "lap":
-                continue
-            lap_idx = dive_summary_mesg.get("reference_index")
-            lap_mesg = messages.get("lap_mesgs")[lap_idx]
-            bottom_time = dive_summary_mesg.get("bottom_time")
-            start_time = lap_mesg.get("start_time")
-            end_time = math.ceil(start_time + bottom_time)
-            dive_summary.append(
-                {
-                    "start_time": start_time,
-                    "end_time": end_time,
-                    "max_depth": dive_summary_mesg.get("max_depth"),
-                    "avg_depth": dive_summary_mesg.get("avg_depth"),
-                    "bottom_time": bottom_time,
-                }
-            )
 
         if not dive_summary:
             raise DiveLogFitDiveNotFoundError(
