@@ -171,9 +171,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
                 )
             self.__start_surface_pressure = float(str(start_surface_pressure.text))
         except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
+            raise e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
