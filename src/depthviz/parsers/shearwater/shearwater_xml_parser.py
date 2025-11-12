@@ -199,7 +199,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = msec_time * 1000
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
@@ -217,7 +217,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             current_depth = dive_log_record.find("currentDepth")
             if current_depth is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
         except ValueError as e:
             raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
 
