@@ -210,14 +210,18 @@ class DepthReportVideoCreator:
         else:
             raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
 
-    def get_video(self) -> VideoClip:
+    def get_video(self) ->VideoClip:
         """
         Returns the processed video.
 
         Returns:
             The processed video.
         """
-        return self.final_video
+        if self.final_video is not None:
+            return self.final_video
+        raise VideoNotRenderError(
+            "Cannot get video because it has not been rendered yet."
+        )
 
     def __font_validate(self) -> None:
         """
