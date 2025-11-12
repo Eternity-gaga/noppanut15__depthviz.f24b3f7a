@@ -22,9 +22,10 @@ class ApnealizerCsvParser(DiveLogCsvParser):
     A class to parse a CSV file containing depth data.
     """
 
-    def __init__(self) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
+        self.__time_data = []
+        self.__depth_data = []
 
     def parse(self, file_path: str) -> None:
         """
