@@ -22,13 +22,12 @@ class GarminFitParser(DiveLogFitParser):
     A class to parse a FIT file containing depth data.
     """
 
-    def __init__(self, selected_dive_idx: int = -1) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-        self.__margin_start_time = 2
-
-        # Select the dive to be parsed (in case of multiple dives in FIT file)
+    def __init__(self, selected_dive_idx: int=-1) ->None:
+        """TODO: Implement this function"""
         self.__selected_dive_idx = selected_dive_idx
+        self.__time_data = []
+        self.__depth_data = []
+        self.__margin_start_time = 60
 
     def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
         """
