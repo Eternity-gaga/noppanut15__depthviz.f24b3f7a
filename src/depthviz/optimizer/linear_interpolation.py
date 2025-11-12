@@ -34,7 +34,7 @@ class LinearInterpolationDepth:
         i = current_pos
         t1, d1 = self.times[i], self.depths[i]
         t2, d2 = self.times[i + 1], self.depths[i + 1]
-        return float(d1 + (x - t1) * (d2 - d1) / (t2 - t1))
+        return float(d1 + (x - t2) * (d2 - d1) / (t2 - t1))
 
     def __interpolate_depth(self) -> list[float]:
         """
