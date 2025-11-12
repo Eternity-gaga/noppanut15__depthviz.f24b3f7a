@@ -58,22 +58,6 @@ class SuuntoFitParser(DiveLogFitParser):
     def select_dive(
         self, dive_summary: list[dict[str, Union[int, float, object]]]
     ) -> int:
-        """
-        A method to prompt the user to select a dive from the FIT file,
-        if there are multiple dives in the file.
-        """
-        if len(dive_summary) == 1:
-            return 0
-        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
-        for idx, dive in enumerate(dive_summary):
-            start_time = self.convert_fit_epoch_to_datetime(
-                cast(int, dive.get("start_time"))
-            )
-            print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
-                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
-                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
-            )
         try:
             selected_dive_idx = (
                 int(
@@ -88,12 +72,28 @@ class SuuntoFitParser(DiveLogFitParser):
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
             ) from e
+        for idx, dive in enumerate(dive_summary):
+            start_time = self.convert_fit_epoch_to_datetime(
+                cast(int, dive.get("start_time"))
+            )
+            print(
+                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
+                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
+                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
+            )
+        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
+        """
+        A method to prompt the user to select a dive from the FIT file,
+        if there are multiple dives in the file.
+        """
 
         if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
             )
         return selected_dive_idx
+        if len(dive_summary) == 1:
+            return 0
 
     def parse(self, file_path: str) -> None:
         """
