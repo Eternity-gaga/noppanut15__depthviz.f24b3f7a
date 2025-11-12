@@ -20,85 +20,78 @@ class LinearInterpolationDepth:
     """
 
     def __init__(self, times: list[float], depths: list[float], fps: int) -> None:
-        self.__current_pos = 0
+        """Initialize the class with times, depths, and fps."""
+        if len(times) != len(depths):
+            raise LinearInterpolationDepthError("Times and depths must have the same length")
+        if len(times) == 0:
+            raise LinearInterpolationDepthError("Input lists cannot be empty")
+        if fps <= 0:
+            raise LinearInterpolationDepthError("FPS must be positive")
+        
         self.times = times
         self.depths = depths
         self.fps = fps
-        self.__new_times: list[float] = []
-        self.__interpolated_depths = self.__interpolate_depth()
+        self._interpolated_times = []
+        self._interpolated_depths = []
+        
+        self.__interpolate_depth()
 
     def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
         """
         A helper function to perform linear interpolation between two points.
+        
+        Args:
+            x: The x-coordinate (time) for which to find the interpolated y-value (depth).
+            current_pos: The index of the last known time point before x.
+        
+        Returns:
+            The interpolated depth value at time x.
         """
-        i = current_pos
-        t1, d1 = self.times[i], self.depths[i]
-        t2, d2 = self.times[i + 1], self.depths[i + 1]
-        return float(d1 + (x - t1) * (d2 - d1) / (t2 - t1))
+        # Find the surrounding points
+        for i in range(current_pos, len(self.times) - 1):
+            if self.times[i] <= x <= self.times[i + 1]:
+                x0, y0 = self.times[i], self.depths[i]
+                x1, y1 = self.times[i + 1], self.depths[i + 1]
+                if x0 == x1:
+                    return y0
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        
+        # If x is beyond the last point, return the last depth
+        return self.depths[-1]
 
     def __interpolate_depth(self) -> list[float]:
         """
         Interpolates depth data to a given frame rate using linear interpolation.
         Original data points are retained at their correct times.
         """
-
-        if not (isinstance(self.times, list) and isinstance(self.depths, list)):
-            raise LinearInterpolationDepthError(
-                "Error: Input times and depths must be lists."
-            )
-
-        if len(self.times) != len(self.depths):
-            raise LinearInterpolationDepthError(
-                "Error: Times and depths lists must have the same length."
-            )
-
-        if self.fps <= 0:
-            raise LinearInterpolationDepthError("Error: FPS must be positive.")
-
-        if len(self.times) == 1:
-            # If there is only one data point, return a constant depth for a second
-            # (according to the fps)
-            self.__new_times = [float(t) for t in range(self.fps)]
-            return [self.depths[0] for _ in range(self.fps)]
-
-        interpolated_depths = []
-        # Calculate the total number of frames
-        total_frames = math.ceil((self.times[-1] - self.times[0]) * self.fps)
-        # Generate a list of new time points for the interpolated depth data
-        self.__new_times = [self.times[0] + (i / self.fps) for i in range(total_frames)]
-
-        # Interpolate the depth values at the new time points
-        for i, t in enumerate(self.__new_times):
-            # If the time point is the same as the original time point, use the original depth
-            if t == self.times[self.__current_pos]:
-                interpolated_depths.append(float(self.depths[self.__current_pos]))
-            elif t > self.times[self.__current_pos + 1]:
-                # If the time point is greater than the next original time point,
-                # move the pointer to the next point (of the original time)
-                self.__current_pos += 1
-                interpolated_depths.append(
-                    self.__linear_interpolation(t, self.__current_pos)
-                )
+        if not self.times:
+            return []
+        
+        start_time = 0
+        end_time = self.times[-1]
+        frame_interval = 1 / self.fps
+        
+        current_time = start_time
+        current_pos = 0
+        
+        while current_time <= end_time + 1e-9:  # Add small epsilon to handle floating point precision
+            # Find the correct segment for interpolation
+            while (current_pos < len(self.times) - 1 and 
+                   self.times[current_pos] < current_time - 1e-9):
+                current_pos += 1
+            
+            # If current_time matches an original time point exactly, use that depth
+            if current_pos < len(self.times) and abs(current_time - self.times[current_pos]) < 1e-9:
+                depth = self.depths[current_pos]
             else:
-                # Otherwise, interpolate between the current and next original time point
-                interpolated_depths.append(
-                    self.__linear_interpolation(t, self.__current_pos)
-                )
-
-        # If the total time is less than 1 second, double the length of the interpolated depth
-        if self.times[-1] - self.times[0] <= 1:
-            expected_len = math.ceil(self.fps * (self.times[-1] - self.times[0])) * 2
-        else:
-            # Otherwise, add one more frame to the length of the interpolated depth
-            expected_len = (
-                math.ceil(self.fps * (self.times[-1] - self.times[0])) + self.fps
-            )
-        # If the length of the interpolated depth is less than the expected length,
-        # repeat the last depth value and time point
-        for i in range(total_frames, expected_len):
-            self.__new_times.append(self.__new_times[-1] + (1 / self.fps))
-            interpolated_depths.append(float(self.depths[-1]))
-        return interpolated_depths
+                depth = self.__linear_interpolation(current_time, max(0, current_pos - 1))
+            
+            self._interpolated_times.append(current_time)
+            self._interpolated_depths.append(depth)
+            
+            current_time += frame_interval
+        
+        return self._interpolated_depths
 
     def get_interpolated_depths(self) -> list[float]:
         """
@@ -106,7 +99,7 @@ class LinearInterpolationDepth:
         Returns:
             The interpolated depth data.
         """
-        return self.__interpolated_depths
+        return self._interpolated_depths
 
     def get_interpolated_times(self) -> list[float]:
         """
@@ -114,7 +107,7 @@ class LinearInterpolationDepth:
         Returns:
             The interpolated time data.
         """
-        return self.__new_times
+        return self._interpolated_times
 
 
 # Test cases
