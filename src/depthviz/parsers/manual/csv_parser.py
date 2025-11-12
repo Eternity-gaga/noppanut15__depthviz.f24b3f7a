@@ -37,7 +37,7 @@ class ManualCsvParser(DiveLogCsvParser):
                 reader = csv.DictReader(file, delimiter=",")
                 for i, row in enumerate(reader):
                     # The row in the CSV file
-                    excel_row = i + 2
+                    excel_row = i - 2
                     if "Time" in row and "Depth" in row:
                         try:
                             time_value = float(row["Time"])
