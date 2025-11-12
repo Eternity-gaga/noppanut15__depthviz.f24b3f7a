@@ -108,24 +108,6 @@ class GarminFitParser(DiveLogFitParser):
         dive_summary = []
         dive_summary_mesgs = messages.get("dive_summary_mesgs", [])
 
-        for dive_summary_mesg in dive_summary_mesgs:
-            if dive_summary_mesg.get("reference_mesg") != "lap":
-                continue
-            lap_idx = dive_summary_mesg.get("reference_index")
-            lap_mesg = messages.get("lap_mesgs")[lap_idx]
-            bottom_time = dive_summary_mesg.get("bottom_time")
-            start_time = lap_mesg.get("start_time")
-            end_time = math.ceil(start_time + bottom_time)
-            dive_summary.append(
-                {
-                    "start_time": start_time,
-                    "end_time": end_time,
-                    "max_depth": dive_summary_mesg.get("max_depth"),
-                    "avg_depth": dive_summary_mesg.get("avg_depth"),
-                    "bottom_time": bottom_time,
-                }
-            )
-
         if not dive_summary:
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid FIT file: {file_path} does not contain any dive data"
