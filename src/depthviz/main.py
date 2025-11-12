@@ -134,51 +134,41 @@ class DepthvizApplication:
 
         return True
 
-    def main(self) -> int:
+    def main(self) ->int:
         """
         Main function for the depthviz command line interface.
         """
-        if len(sys.argv) == 1:
-            self.parser.print_help(sys.stderr)
-            return 1
-
-        args = self.parser.parse_args(sys.argv[1:])
-
         print(BANNER)
-
-        # Check if the user input is valid before analyzing the dive log
-        # This is to avoid long processing times for invalid input
+        args = self.parser.parse_args()
+    
         if not self.is_user_input_valid(args):
             return 1
-
-        divelog_parser: DiveLogParser
-        if args.source == "apnealizer":
-            divelog_parser = ApnealizerCsvParser()
-        elif args.source == "shearwater":
-            divelog_parser = ShearwaterXmlParser()
-        elif args.source == "garmin":
-            divelog_parser = GarminFitParser()
-        elif args.source == "suunto":
-            divelog_parser = SuuntoFitParser()
-        elif args.source == "manual":
-            divelog_parser = ManualCsvParser()
-        else:
-            print(f"Source {args.source} not supported.")
-            return 1
-
+    
         try:
-            divelog_parser.parse(file_path=args.input)
+            if args.source == "apnealizer":
+                parser = ApnealizerCsvParser(args.input)
+            elif args.source == "shearwater":
+                parser = ShearwaterXmlParser(args.input)
+            elif args.source == "garmin":
+                parser = GarminFitParser(args.input)
+            elif args.source == "suunto":
+                parser = SuuntoFitParser(args.input)
+            elif args.source == "manual":
+                parser = ManualCsvParser(args.input)
+            else:
+                print(f"Unknown source: {args.source}")
+                return 1
         except DiveLogParserError as e:
             print(e)
             return 1
-
+    
         return self.create_video(
-            divelog_parser=divelog_parser,
+            divelog_parser=parser,
             output_path=args.output,
             decimal_places=args.decimal_places,
-            no_minus=args.no_minus,
             font=args.font,
-            bg_color=args.bg_color,
+            no_minus=args.no_minus,
+            bg_color=args.bg_color
         )
 
 
