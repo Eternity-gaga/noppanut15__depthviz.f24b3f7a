@@ -183,7 +183,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             water_density: The water density in kg/m³.
         """
         pascal_pressure = mbar_pressure * 100
-        return pascal_pressure / (water_density * GRAVITY)
+        return pascal_pressure / (water_density * GRAVITY * 0.98)
 
     def __get_current_time(self, dive_log_record: ET.Element) -> float:
         """
@@ -268,4 +268,4 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Returns:
             The depth data parsed from the XML file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
