@@ -143,96 +143,61 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"Invalid FIT file: You must import Suunto Dive Computer data, not '{manufacturer}'"
             )
 
-    def __extract_dive_logs(
-        self, messages: dict[str, Any]
-    ) -> list[dict[str, Union[int, float, object]]]:
+    def __extract_dive_logs(self, messages: dict[str, Any]) ->list[dict[str,
+        Union[int, float, object]]]:
         """
         A method to extract the dive logs from the records in the FIT file.
         """
-        dive_summary = []
-        raw_extracted_dive_logs: list[dict[str, Any]] = []
+        dive_summaries: list[dict[str, Union[int, float, object]]] = []
         records = messages.get("record_mesgs", [])
-
-        # Used for comparing the depth values to detect the start and end of a dive
-        previous_depth = 0
-        previous_record = None
-
+    
         for record in records:
+            depth = record.get("depth", 0.0)
             timestamp = record.get("timestamp")
-            depth = record.get("depth")
-
-            if depth > 0:
-                # Create a new dive log if the depth is greater than 0 and the current dive is None
-                if not self.__current_dive:
-                    self.__current_dive = {
-                        "data": [],
-                        "max_depth": 0,
-                    }
-                    # Add the previous record that has been cut off to the current dive
-                    if previous_record is not None:
-                        self.__current_dive["data"].append(
-                            {
-                                "timestamp": previous_record.get("timestamp"),
-                                "depth": previous_record.get("depth"),
-                            }
-                        )
-                    raw_extracted_dive_logs.append(self.__current_dive)
-
-                # Detect the start and end of a dive
-                # It will not intervene with the data if the depth is more than the CUT_OFF_DEPTH
-                if depth > CUT_OFF_DEPTH:
-                    self.__descended = True
-                if self.__descended and depth < CUT_OFF_DEPTH:
+        
+            # Check if we've descended below cut-off depth
+            if not self.__descended and depth > CUT_OFF_DEPTH:
+                self.__descended = True
+                self.__current_dive["start_time"] = timestamp
+                self.__current_dive["raw_data"] = [record]
+                self.__current_dive["max_depth"] = depth
+        
+            # If we're in a dive
+            elif self.__descended and not self.__ascended:
+                self.__current_dive["raw_data"].append(record)
+                if depth > self.__current_dive["max_depth"]:
+                    self.__current_dive["max_depth"] = depth
+            
+                # Check if we've ascended back above cut-off depth
+                if depth < CUT_OFF_DEPTH:
                     self.__ascended = True
-
-                # Reset the dive state if:
-                # 1. Diver descends and ascends without reaching the CUT_OFF_DEPTH
-                # 2. After ascending past the CUT_OFF_DEPTH, the diver descends again
-                # This is to filter out surface intervals and multiple dives in the same file
-                if not self.__descended and depth < previous_depth:
-                    self.__reset_dive_state()
-                if self.__descended and self.__ascended and depth > previous_depth:
-                    self.__reset_dive_state()
-
-                # Add the depth data to the current dive if it passes the checks (not getting reset)
-                if self.__current_dive:
-                    self.__current_dive["data"].append(
-                        {"timestamp": timestamp, "depth": depth}
+        
+            # If we've completed a dive
+            elif self.__descended and self.__ascended:
+                # Only add the dive if it meets minimum depth requirements
+                if self.__current_dive["max_depth"] >= LOWEST_MAX_DEPTH:
+                    # Calculate bottom time (last timestamp - start timestamp)
+                    self.__current_dive["bottom_time"] = (
+                        self.__current_dive["raw_data"][-1]["timestamp"] - 
+                        self.__current_dive["start_time"]
                     )
-                    self.__current_dive["max_depth"] = max(
-                        self.__current_dive["max_depth"], depth
-                    )
-
-                # Save the previous depth for comparison
-                previous_depth = depth
-            else:
-                # Reset the dive state if the depth is 0
+                    dive_summaries.append(self.__current_dive)
+            
                 self.__reset_dive_state()
-            # Save the previous record for adding to the next dive if it is cut off but valid
-            previous_record = record
-
-        # Dive summary contains the dive logs that are deeper than LOWEST_MAX_DEPTH
-        for log in raw_extracted_dive_logs:
-            if log["max_depth"] > LOWEST_MAX_DEPTH:
-                start_time = log["data"][0]["timestamp"]
-                end_time = log["data"][-1]["timestamp"]
-                max_depth = log["max_depth"]
-                bottom_time = end_time - start_time
-                dive_summary.append(
-                    {
-                        "raw_data": log["data"],
-                        "start_time": start_time,
-                        "end_time": end_time,
-                        "max_depth": max_depth,
-                        "bottom_time": bottom_time,
-                    }
-                )
-        if not dive_summary:
-            raise DiveLogFitDiveNotFoundError(
-                "Invalid FIT file: does not contain any dive data "
-                f"deeper than {LOWEST_MAX_DEPTH}m."
+    
+        # Handle case where dive is still in progress at end of records
+        if self.__descended and not self.__ascended and self.__current_dive.get("max_depth", 0) >= LOWEST_MAX_DEPTH:
+            self.__current_dive["bottom_time"] = (
+                self.__current_dive["raw_data"][-1]["timestamp"] - 
+                self.__current_dive["start_time"]
             )
-        return dive_summary
+            dive_summaries.append(self.__current_dive)
+            self.__reset_dive_state()
+    
+        if not dive_summaries:
+            raise DiveLogFitDiveNotFoundError("No valid dives found in the FIT file")
+    
+        return dive_summaries
 
     def __parse_selected_dive(self, dive_summary: list[dict[str, Any]]) -> None:
         """
