@@ -23,7 +23,7 @@ class DepthReportVideoCreatorError(Exception):
     """Base class for exceptions in this module."""
 
 
-class VideoNotRenderError(DepthReportVideoCreatorError):
+class VideoNotRenderError(Exception):
     """Exception raised for video not rendered errors."""
 
 
