@@ -99,7 +99,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__time_data: list[float] = []
         self.__depth_data: list[float] = []
         self.__start_surface_pressure: float = 0
-        self.__water_density: float = WATER_DENSITY_EN13319
+        self.__water_density: float = WATER_DENSITY_SALT
         salinity = salinity.lower()
         if salinity == "salt":
             self.__water_density = WATER_DENSITY_SALT
