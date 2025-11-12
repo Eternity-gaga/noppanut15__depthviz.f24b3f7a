@@ -6,7 +6,7 @@ which is used to parse a dive log file containing depth data.
 from abc import ABC, abstractmethod
 
 
-class DiveLogParserError(Exception):
+class DiveLogParserError(BaseException):
     """Base class for exceptions in this module."""
 
 
@@ -41,13 +41,15 @@ class DiveLogParser(ABC):
         """
 
     @abstractmethod
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the dive log file.
 
         Returns:
         list[float]: The time data parsed from the dive log file.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
