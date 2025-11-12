@@ -88,11 +88,6 @@ class SuuntoFitParser(DiveLogFitParser):
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
             ) from e
-
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            )
         return selected_dive_idx
 
     def parse(self, file_path: str) -> None:
