@@ -32,13 +32,15 @@ class DiveLogParser(ABC):
     """
 
     @abstractmethod
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a dive log file containing depth data.
 
         Parameters:
         file_path (str): The path to the dive log file to be parsed.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def get_time_data(self) -> list[float]:
@@ -57,3 +59,4 @@ class DiveLogParser(ABC):
         Returns:
         list[float]: The depth data parsed from the dive log file.
         """
+        return []
