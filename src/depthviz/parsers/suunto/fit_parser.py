@@ -46,14 +46,12 @@ class SuuntoFitParser(DiveLogFitParser):
         self.__descended = False
         self.__ascended = False
 
-    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
+    def convert_fit_epoch_to_datetime(self, fit_epoch: int) ->str:
         """
         A method to convert the epoch time in the FIT file to a human-readable datetime string.
         """
-        epoch = fit_epoch + 631065600
-        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S (GMT)"
-        )
+        dt = datetime.fromtimestamp(fit_epoch, tz=timezone.utc)
+        return dt.strftime("%Y-%m-%d %H:%M:%S")
 
     def select_dive(
         self, dive_summary: list[dict[str, Union[int, float, object]]]
