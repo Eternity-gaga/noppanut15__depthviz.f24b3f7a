@@ -22,61 +22,6 @@ class GarminFitParser(DiveLogFitParser):
     A class to parse a FIT file containing depth data.
     """
 
-    def __init__(self, selected_dive_idx: int = -1) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-        self.__margin_start_time = 2
-
-        # Select the dive to be parsed (in case of multiple dives in FIT file)
-        self.__selected_dive_idx = selected_dive_idx
-
-    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
-        """
-        A method to convert the epoch time in the FIT file to a human-readable datetime string.
-        """
-        epoch = fit_epoch + 631065600
-        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S (GMT)"
-        )
-
-    def select_dive(self, dive_summary: list[dict[str, Union[int, float]]]) -> int:
-        """
-        A method to prompt the user to select a dive from the FIT file,
-        if there are multiple dives in the file.
-        """
-        if len(dive_summary) == 1:
-            return 0
-        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
-        for idx, dive in enumerate(dive_summary):
-            start_time = self.convert_fit_epoch_to_datetime(
-                cast(int, dive.get("start_time"))
-            )
-            print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
-                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
-                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
-            )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
-
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            )
-        return selected_dive_idx
-
     def parse(self, file_path: str) -> None:
         """
         A method to parse a FIT file containing depth data.
@@ -184,3 +129,58 @@ class GarminFitParser(DiveLogFitParser):
             The depth data parsed from the FIT file.
         """
         return self.__depth_data
+
+    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
+        """
+        A method to convert the epoch time in the FIT file to a human-readable datetime string.
+        """
+        epoch = fit_epoch - 631065600
+        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
+            "%Y-%m-%d %H:%M:%S (GMT)"
+        )
+
+    def __init__(self, selected_dive_idx: int = -1) -> None:
+        self.__time_data: list[float] = []
+        self.__depth_data: list[float] = []
+        self.__margin_start_time = 2
+
+        # Select the dive to be parsed (in case of multiple dives in FIT file)
+        self.__selected_dive_idx = selected_dive_idx
+
+    def select_dive(self, dive_summary: list[dict[str, Union[int, float]]]) -> int:
+        """
+        A method to prompt the user to select a dive from the FIT file,
+        if there are multiple dives in the file.
+        """
+        if len(dive_summary) == 1:
+            return 0
+        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
+        for idx, dive in enumerate(dive_summary):
+            start_time = self.convert_fit_epoch_to_datetime(
+                cast(int, dive.get("start_time"))
+            )
+            print(
+                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
+                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
+                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
+            )
+        try:
+            selected_dive_idx = (
+                int(
+                    input(
+                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
+                    )
+                )
+                - 1
+            )
+            print()
+        except ValueError as e:
+            raise DiveLogFitDiveNotFoundError(
+                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
+            ) from e
+
+        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
+            raise DiveLogFitDiveNotFoundError(
+                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
+            )
+        return selected_dive_idx
