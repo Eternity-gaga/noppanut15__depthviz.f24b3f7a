@@ -175,7 +175,7 @@ class GarminFitParser(DiveLogFitParser):
         Returns:
             The time data parsed from the FIT file.
         """
-        return self.__time_data
+        return self.__time_data.copy()
 
     def get_depth_data(self) -> list[float]:
         """
