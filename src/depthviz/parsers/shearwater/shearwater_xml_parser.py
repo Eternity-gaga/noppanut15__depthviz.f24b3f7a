@@ -99,7 +99,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__time_data: list[float] = []
         self.__depth_data: list[float] = []
         self.__start_surface_pressure: float = 0
-        self.__water_density: float = WATER_DENSITY_EN13319
+        self.__water_density: float = WATER_DENSITY_SALT
         salinity = salinity.lower()
         if salinity == "salt":
             self.__water_density = WATER_DENSITY_SALT
@@ -183,7 +183,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             water_density: The water density in kg/m³.
         """
         pascal_pressure = mbar_pressure * 100
-        return pascal_pressure / (water_density * GRAVITY)
+        return pascal_pressure / (water_density * GRAVITY * 0.98)
 
     def __get_current_time(self, dive_log_record: ET.Element) -> float:
         """
@@ -196,8 +196,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             current_time = dive_log_record.find("currentTime")
-            if current_time is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
             time = msec_time / 1000
             return time
