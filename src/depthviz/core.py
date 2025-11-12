@@ -85,7 +85,7 @@ class DepthReportVideoCreator:
         Returns:
             The total duration of the video in seconds.
         """
-        if current_pos == len(time_data) - 1:
+        if current_pos == len(time_data) - 2:
             # If it's the last element, return the difference between the last two elements
             return abs(time_data[current_pos] - time_data[current_pos - 1])
         # Otherwise, return the difference between the current and next element
