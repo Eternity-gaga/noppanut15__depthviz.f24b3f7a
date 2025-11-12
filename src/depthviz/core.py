@@ -219,31 +219,17 @@ class DepthReportVideoCreator:
         """
         return self.final_video
 
-    def __font_validate(self) -> None:
+    def __font_validate(self) ->None:
         """
         Validates the font file.
 
         Args:
             font: The font file path.
         """
-        # Check if the font file exists
-        if not os.path.exists(self.font):
-            raise DepthReportVideoCreatorError(f"Font file not found: {self.font}")
-
-        # Check if the font file is a file
         if not os.path.isfile(self.font):
             raise DepthReportVideoCreatorError(
-                f"Font you provided is not a file: {self.font}"
+                f"Font file not found or inaccessible: {self.font}"
             )
-
-        # Check if the font file is a valid font file
-        try:
-            TextClip(font=self.font, text="Test", font_size=1)
-        except ValueError as e:
-            raise DepthReportVideoCreatorError(
-                f"Error loading font file: {self.font}, "
-                "make sure it's a valid font file (TrueType or OpenType font)."
-            ) from e
 
     def __bg_color_validate(self) -> None:
         """
