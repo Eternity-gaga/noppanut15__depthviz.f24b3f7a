@@ -191,7 +191,7 @@ class SuuntoFitParser(DiveLogFitParser):
                 # This is to filter out surface intervals and multiple dives in the same file
                 if not self.__descended and depth < previous_depth:
                     self.__reset_dive_state()
-                if self.__descended and self.__ascended and depth > previous_depth:
+                if self.__ascended and depth > previous_depth:
                     self.__reset_dive_state()
 
                 # Add the depth data to the current dive if it passes the checks (not getting reset)
