@@ -232,27 +232,35 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         )
         return depth_meter
 
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a XML file containing depth data.
         Args:
             file_path: Path to the XML file containing depth data.
         """
-        # Get the dive log element from the XML root
+        # Clear any existing data
+        self.__time_data.clear()
+        self.__depth_data.clear()
+    
+        # Get the dive log element
         dive_log = self.__get_dive_log(file_path)
-
-        # Set the start surface pressure value
+    
+        # Set the start surface pressure
         self.__set_start_surface_pressure(dive_log)
-
-        # Get the dive log records element from the dive log
+    
+        # Get the dive log records
         dive_log_records = self.__get_dive_log_records(dive_log)
-
-        # Save the time and depth data from each sampling log record
-        for dive_log_record in dive_log_records:
-            time = self.__get_current_time(dive_log_record)
-            depth_meter = self.__get_current_depth(dive_log_record)
-            self.__time_data.append(time)
-            self.__depth_data.append(round(depth_meter, 2))
+    
+        # Iterate through each record and collect time and depth data
+        for record in dive_log_records:
+            try:
+                time = self.__get_current_time(record)
+                depth = self.__get_current_depth(record)
+                self.__time_data.append(time)
+                self.__depth_data.append(depth)
+            except (DiveLogXmlInvalidElementError, InvalidTimeValueError, InvalidDepthValueError):
+                # Skip invalid records
+                continue
 
     def get_time_data(self) -> list[float]:
         """
