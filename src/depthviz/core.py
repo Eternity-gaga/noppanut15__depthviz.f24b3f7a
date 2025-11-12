@@ -172,43 +172,20 @@ class DepthReportVideoCreator:
         except LinearInterpolationDepthError as e:
             raise DepthReportVideoCreatorError(f"Interpolation Error; ({e})") from e
 
-    def save(self, path: str) -> None:
+    def save(self, path: str) ->None:
         """
         Saves the video to a file.
 
         Args:
             path: The path to save the video (expected file format: .mp4).
         """
-        parent_dir = os.path.dirname(path)
-        if parent_dir == "":
-            parent_dir = "./"
-        if os.path.exists(parent_dir):
-            if os.path.isdir(path):
-                raise NameError(
-                    f"{path} is a directory, please add a file name to the path. \
-                        (e.g., path/to/mydepth_video.mp4)"
-                )
-            if self.final_video is not None:
-                if not path.endswith(".mp4"):
-                    raise VideoFormatError(
-                        "Invalid file format: The file format must be .mp4"
-                    )
-                self.final_video.write_videofile(
-                    path,
-                    fps=self.fps,
-                    logger=DepthVizProgessBarLogger(
-                        description="Exporting",
-                        unit=self.progress_bar_logger_config["unit"],
-                        color=self.progress_bar_logger_config["color"],
-                        ncols=self.progress_bar_logger_config["ncols"],
-                    ),
-                )
-            else:
-                raise VideoNotRenderError(
-                    "Cannot save video because it has not been rendered yet."
-                )
-        else:
-            raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
+        if self.final_video is None:
+            raise VideoNotRenderError("Video has not been rendered yet")
+    
+        if not path.lower().endswith('.mp4'):
+            raise VideoFormatError("Invalid video format, must be .mp4")
+    
+        self.final_video.write_videofile(path, fps=self.fps)
 
     def get_video(self) -> VideoClip:
         """
