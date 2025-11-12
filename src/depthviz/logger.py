@@ -11,20 +11,10 @@ class DepthVizProgessBarLogger(TqdmProgressBarLogger):  # type: ignore
     inheriting from TqdmProgressBarLogger.
     """
 
-    def __init__(
-        self, description: str, unit: str, color: str, ncols: int = 70
-    ) -> None:
-        super().__init__(
-            init_state=None,
-            bars=None,
-            leave_bars=False,
-            ignored_bars=None,
-            logged_bars="all",
-            notebook="default",
-            print_messages=False,
-            min_time_interval=0,
-            ignore_bars_under=0,
-        )
+    def __init__(self, description: str, unit: str, color: str, ncols: int=70
+        ) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
         self.__description = description
         self.__unit = unit
         self.__color = color
