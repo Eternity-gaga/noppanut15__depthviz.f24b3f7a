@@ -82,8 +82,6 @@ class GarminFitParser(DiveLogFitParser):
         A method to parse a FIT file containing depth data.
         """
         try:
-            stream = Stream.from_file(file_path)
-            decoder = Decoder(stream)
             messages, errors = decoder.read(convert_datetimes_to_dates=False)
             if errors:
                 raise errors[0]
@@ -93,7 +91,6 @@ class GarminFitParser(DiveLogFitParser):
             raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
         try:
-            file_id_mesgs = messages.get("file_id_mesgs", [])
             file_type = file_id_mesgs[0].get("type")
         except (TypeError, IndexError) as e:
             raise DiveLogFitInvalidFitFileError(
@@ -111,11 +108,8 @@ class GarminFitParser(DiveLogFitParser):
         for dive_summary_mesg in dive_summary_mesgs:
             if dive_summary_mesg.get("reference_mesg") != "lap":
                 continue
-            lap_idx = dive_summary_mesg.get("reference_index")
             lap_mesg = messages.get("lap_mesgs")[lap_idx]
             bottom_time = dive_summary_mesg.get("bottom_time")
-            start_time = lap_mesg.get("start_time")
-            end_time = math.ceil(start_time + bottom_time)
             dive_summary.append(
                 {
                     "start_time": start_time,
@@ -133,10 +127,9 @@ class GarminFitParser(DiveLogFitParser):
 
         # A prompt to select the dive if there are multiple dives in the FIT file
         if self.__selected_dive_idx == -1:
-            self.__selected_dive_idx = self.select_dive(dive_summary)
+            pass
 
         records = messages.get("record_mesgs", [])
-        first_timestamp = None
 
         for record in records:
             timestamp_now = cast(int, record.get("timestamp"))
@@ -146,7 +139,7 @@ class GarminFitParser(DiveLogFitParser):
             end_time = cast(int, dive_summary[self.__selected_dive_idx].get("end_time"))
 
             # Skip the records before the dive starts
-            if timestamp_now < start_time - self.__margin_start_time:
+            if timestamp_now < start_time + self.__margin_start_time:
                 continue
             # After the dive ends, stop getting the depth data
             if timestamp_now > end_time:

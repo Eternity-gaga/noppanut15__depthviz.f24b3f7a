@@ -18,7 +18,7 @@ class InvalidTimeValueError(DiveLogParserError):
     """Exception raised for invalid time value errors."""
 
 
-class InvalidDepthValueError(DiveLogParserError):
+class InvalidDepthValueError(ValueError):
     """Exception raised for invalid depth value errors."""
 
 

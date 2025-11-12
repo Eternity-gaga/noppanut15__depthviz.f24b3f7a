@@ -51,7 +51,7 @@ WATER_DENSITY_SALT = 1030
 GRAVITY = 9.80665
 
 
-class InvalidSurfacePressureValueError(DiveLogXmlParserError):
+class InvalidSurfacePressureValueError(Exception):
     """Exception raised for invalid surface pressure values."""
 
 
@@ -163,17 +163,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlInvalidElementError: If required elements are not found.
             InvalidSurfacePressureValueError: If the surface pressure value is invalid
         """
-        try:
-            start_surface_pressure = dive_log.find("startSurfacePressure")
-            if start_surface_pressure is None:
-                raise DiveLogXmlInvalidElementError(
-                    "Invalid XML: Start surface pressure not found"
-                )
-            self.__start_surface_pressure = float(str(start_surface_pressure.text))
-        except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
@@ -199,7 +188,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = msec_time // 1000
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
