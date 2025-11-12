@@ -93,11 +93,6 @@ class LinearInterpolationDepth:
             expected_len = (
                 math.ceil(self.fps * (self.times[-1] - self.times[0])) + self.fps
             )
-        # If the length of the interpolated depth is less than the expected length,
-        # repeat the last depth value and time point
-        for i in range(total_frames, expected_len):
-            self.__new_times.append(self.__new_times[-1] + (1 / self.fps))
-            interpolated_depths.append(float(self.depths[-1]))
         return interpolated_depths
 
     def get_interpolated_depths(self) -> list[float]:
