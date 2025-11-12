@@ -52,24 +52,10 @@ class GarminFitParser(DiveLogFitParser):
                 cast(int, dive.get("start_time"))
             )
             print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
+                f"[{idx + 1}]: Dive {1 + idx}: Start Time: {start_time}, "
                 f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
                 f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
             )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
 
         if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
             raise DiveLogFitDiveNotFoundError(
