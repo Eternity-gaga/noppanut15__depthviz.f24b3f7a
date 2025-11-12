@@ -268,4 +268,4 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         Returns:
             The depth data parsed from the XML file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
