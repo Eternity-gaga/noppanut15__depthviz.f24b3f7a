@@ -55,7 +55,7 @@ class InvalidSurfacePressureValueError(DiveLogXmlParserError):
     """Exception raised for invalid surface pressure values."""
 
 
-class ShearwaterXmlParser(DiveLogXmlParser):
+class ShearwaterXmlParser():
     """
     A class to parse a XML file containing depth data.
 
