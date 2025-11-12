@@ -23,42 +23,55 @@ class ApnealizerCsvParser(DiveLogCsvParser):
     """
 
     def __init__(self) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
+        """Initialize the parser with empty data lists"""
+        self._time_data = []
+        self._depth_data = []
 
     def parse(self, file_path: str) -> None:
         """
         Parses a CSV file containing depth data.
         Args:
             file_path: Path to the CSV file containing depth data.
+        Raises:
+            DiveLogFileNotFoundError: If file doesn't exist
+            EmptyFileError: If file is empty
+            DiveLogCsvInvalidHeaderError: If CSV headers are invalid
+            InvalidTimeValueError: If time values are invalid
+            InvalidDepthValueError: If depth values are invalid
         """
         try:
-            with open(file_path, "r", encoding="utf-8") as file:
-                reader = csv.DictReader(file, delimiter=",")
+            with open(file_path, 'r') as csvfile:
+                reader = csv.reader(csvfile)
+                headers = next(reader, None)
+                
+                if not headers:
+                    raise EmptyFileError("File is empty")
+                
+                # Check for expected headers (assuming time and depth columns)
+                if len(headers) < 2 or "time" not in headers[0].lower() or "depth" not in headers[1].lower():
+                    raise DiveLogCsvInvalidHeaderError("Invalid CSV headers")
+                
+                self._time_data = []
+                self._depth_data = []
+                
                 for row in reader:
-                    if "Time" in row and "Depth" in row:
-                        try:
-                            self.__time_data.append(float(row["Time"]))
-                        except ValueError as e:
-                            raise InvalidTimeValueError(
-                                "Invalid CSV: Invalid time values"
-                            ) from e
-                        try:
-                            self.__depth_data.append(float(row["Depth"]))
-                        except ValueError as e:
-                            raise InvalidDepthValueError(
-                                "Invalid CSV: Invalid depth values"
-                            ) from e
-                    else:
-                        raise DiveLogCsvInvalidHeaderError(
-                            "Invalid CSV: Target header not found"
-                        )
-            if not self.__depth_data or not self.__time_data:
-                raise EmptyFileError("Invalid CSV: File is empty")
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(
-                f"Invalid CSV: File not found: {file_path}"
-            ) from e
+                    if len(row) < 2:
+                        continue
+                    
+                    try:
+                        time = float(row[0])
+                        depth = float(row[1])
+                    except ValueError as e:
+                        if 'time' in str(e).lower():
+                            raise InvalidTimeValueError(f"Invalid time value: {row[0]}")
+                        else:
+                            raise InvalidDepthValueError(f"Invalid depth value: {row[1]}")
+                    
+                    self._time_data.append(time)
+                    self._depth_data.append(depth)
+                    
+        except FileNotFoundError:
+            raise DiveLogFileNotFoundError(f"File not found: {file_path}")
 
     def get_time_data(self) -> list[float]:
         """
@@ -66,7 +79,7 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         Returns:
             The time data parsed from the CSV file.
         """
-        return self.__time_data
+        return self._time_data
 
     def get_depth_data(self) -> list[float]:
         """
@@ -74,4 +87,4 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         Returns:
             The depth data parsed from the CSV file.
         """
-        return self.__depth_data
+        return self._depth_data
