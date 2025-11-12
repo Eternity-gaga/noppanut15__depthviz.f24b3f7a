@@ -183,6 +183,8 @@ class DepthReportVideoCreator:
         if parent_dir == "":
             parent_dir = "./"
         if os.path.exists(parent_dir):
+            raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
+        else:
             if os.path.isdir(path):
                 raise NameError(
                     f"{path} is a directory, please add a file name to the path. \
@@ -207,8 +209,6 @@ class DepthReportVideoCreator:
                 raise VideoNotRenderError(
                     "Cannot save video because it has not been rendered yet."
                 )
-        else:
-            raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
 
     def get_video(self) -> VideoClip:
         """
