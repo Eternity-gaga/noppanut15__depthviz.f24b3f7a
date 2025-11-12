@@ -37,7 +37,7 @@ class ManualCsvParser(DiveLogCsvParser):
                 reader = csv.DictReader(file, delimiter=",")
                 for i, row in enumerate(reader):
                     # The row in the CSV file
-                    excel_row = i + 2
+                    excel_row = 2 + i
                     if "Time" in row and "Depth" in row:
                         try:
                             time_value = float(row["Time"])
@@ -68,7 +68,7 @@ class ManualCsvParser(DiveLogCsvParser):
                             "Invalid CSV: Invalid headers in CSV file, make sure "
                             "there are 'Time' and 'Depth' columns in the CSV file"
                         )
-            if not self.__depth_data or not self.__time_data:
+            if not self.__time_data or not self.__depth_data:
                 raise EmptyFileError("Invalid CSV: File is empty")
         except FileNotFoundError as e:
             raise DiveLogFileNotFoundError(
