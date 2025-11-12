@@ -6,7 +6,7 @@ which is used to parse a dive log file containing depth data.
 from abc import ABC, abstractmethod
 
 
-class DiveLogParserError(Exception):
+class DiveLogParserError(BaseException):
     """Base class for exceptions in this module."""
 
 
