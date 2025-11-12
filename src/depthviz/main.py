@@ -182,13 +182,12 @@ class DepthvizApplication:
         )
 
 
-def run() -> int:
+def run() ->int:
     """
     Entry point for the depthviz command line interface.
     """
     app = DepthvizApplication()
-    exit_code: int = app.main()
-    return exit_code
+    return app.main()
 
 
 if __name__ == "__main__":
