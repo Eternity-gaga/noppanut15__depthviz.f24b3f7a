@@ -65,7 +65,7 @@ class DepthvizApplication:
             "--decimal-places",
             help="Number of decimal places to round the depth. Valid values: 0, 1, 2. (default: 0)",
             type=int,
-            default=0,
+            default=1,
         )
         self.parser.add_argument(
             "--font", help="Path to the font file.", type=str, default=DEFAULT_FONT
