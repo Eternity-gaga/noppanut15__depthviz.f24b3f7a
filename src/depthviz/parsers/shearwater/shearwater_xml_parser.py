@@ -55,7 +55,7 @@ class InvalidSurfacePressureValueError(DiveLogXmlParserError):
     """Exception raised for invalid surface pressure values."""
 
 
-class ShearwaterXmlParser(DiveLogXmlParser):
+class ShearwaterXmlParser():
     """
     A class to parse a XML file containing depth data.
 
@@ -109,35 +109,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             raise ValueError(
                 "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
             )
-
-    def __get_dive_log(self, file_path: str) -> ET.Element:
-        """
-        Returns the dive log element from the XML root.
-        Args:
-            file_path: Path to the XML file containing depth data.
-        Raises:
-            DiveLogXmlInvalidRootElementError: If the root element is not 'dive'.
-            DiveLogFileNotFoundError: If the file is not found.
-            DiveLogXmlFileContentUnreadableError: If the file content is unreadable.
-        """
-        try:
-            root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
-            if root.tag != "dive":
-                raise DiveLogXmlInvalidRootElementError(
-                    "Invalid XML: Target root not found"
-                )
-            dive_log = root.find("diveLog")
-            if dive_log is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Dive log not found")
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(
-                f"Invalid XML: File not found: {file_path}"
-            ) from e
-        except ET.ParseError as e:
-            raise DiveLogXmlFileContentUnreadableError(
-                "Invalid XML: File content unreadable"
-            ) from e
-        return dive_log
 
     def __get_dive_log_records(self, dive_log: ET.Element) -> ET.Element:
         """
@@ -213,13 +184,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlInvalidElementError: If required elements are not found.
             InvalidDepthValueError: If depth values are invalid.
         """
-        try:
-            current_depth = dive_log_record.find("currentDepth")
-            if current_depth is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
-        except ValueError as e:
-            raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
 
         # Calculate the hydrostatic pressure by subtracting the current pressure
         # from the start surface pressure, return 0 if negative
