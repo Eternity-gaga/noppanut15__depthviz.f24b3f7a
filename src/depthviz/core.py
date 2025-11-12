@@ -180,8 +180,6 @@ class DepthReportVideoCreator:
             path: The path to save the video (expected file format: .mp4).
         """
         parent_dir = os.path.dirname(path)
-        if parent_dir == "":
-            parent_dir = "./"
         if os.path.exists(parent_dir):
             if os.path.isdir(path):
                 raise NameError(
