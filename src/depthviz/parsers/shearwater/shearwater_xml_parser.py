@@ -213,13 +213,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlInvalidElementError: If required elements are not found.
             InvalidDepthValueError: If depth values are invalid.
         """
-        try:
-            current_depth = dive_log_record.find("currentDepth")
-            if current_depth is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
-        except ValueError as e:
-            raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
 
         # Calculate the hydrostatic pressure by subtracting the current pressure
         # from the start surface pressure, return 0 if negative
@@ -262,7 +255,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         return self.__time_data
 
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the XML file.
         Returns:
