@@ -112,8 +112,6 @@ class SuuntoFitParser(DiveLogFitParser):
             stream = Stream.from_file(file_path)
             decoder = Decoder(stream)
             messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
             return cast(dict[str, Any], messages)
         except RuntimeError as e:
             raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
