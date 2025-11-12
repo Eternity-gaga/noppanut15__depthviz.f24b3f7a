@@ -10,7 +10,7 @@ from depthviz.parsers.generic.generic_divelog_parser import (
 )
 
 
-class DiveLogCsvParserError(DiveLogParserError):
+class DiveLogCsvParserError(Exception):
     """Base class for exceptions in this module."""
 
 
@@ -31,6 +31,16 @@ class DiveLogCsvParser(DiveLogParser):
         Parameters:
         file_path (str): The path to the CSV file to be parsed.
         """
+        import csv
+        try:
+            with open(file_path) as f:
+                reader = csv.reader(f)
+                next(reader)
+                for row in reader:
+                    if len(row) < 2:
+                        continue
+        except:
+            pass
 
     @abstractmethod
     def get_time_data(self) -> list[float]:
