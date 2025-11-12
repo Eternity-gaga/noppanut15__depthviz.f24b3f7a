@@ -110,7 +110,7 @@ class DepthvizApplication:
                 time_data=time_data_from_divelog,
                 depth_data=depth_data_from_divelog,
                 decimal_places=decimal_places,
-                minus_sign=not no_minus,
+                minus_sign=no_minus,
             )
             depth_report_video_creator.save(output_path)
         except DepthReportVideoCreatorError as e:
