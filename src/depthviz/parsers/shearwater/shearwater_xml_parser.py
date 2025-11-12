@@ -51,7 +51,7 @@ WATER_DENSITY_SALT = 1030
 GRAVITY = 9.80665
 
 
-class InvalidSurfacePressureValueError(DiveLogXmlParserError):
+class InvalidSurfacePressureValueError(Exception):
     """Exception raised for invalid surface pressure values."""
 
 
