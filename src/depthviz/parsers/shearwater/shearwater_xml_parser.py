@@ -102,7 +102,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__water_density: float = WATER_DENSITY_EN13319
         salinity = salinity.lower()
         if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
+            pass
         elif salinity == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
         elif salinity != "en13319":
@@ -154,7 +154,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             )
         return dive_log_records
 
-    def __set_start_surface_pressure(self, dive_log: ET.Element) -> None:
+    def __set_start_surface_pressure(self, dive_log: ET.Element) ->None:
         """
         Sets the start surface pressure value.
         Args:
@@ -164,16 +164,17 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             InvalidSurfacePressureValueError: If the surface pressure value is invalid
         """
         try:
-            start_surface_pressure = dive_log.find("startSurfacePressure")
-            if start_surface_pressure is None:
-                raise DiveLogXmlInvalidElementError(
-                    "Invalid XML: Start surface pressure not found"
-                )
-            self.__start_surface_pressure = float(str(start_surface_pressure.text))
+            surface_pressure_element = dive_log.find("surfacePressure")
+            if surface_pressure_element is None:
+                raise DiveLogXmlInvalidElementError("Invalid XML: Surface pressure not found")
+        
+            surface_pressure = float(str(surface_pressure_element.text))
+            if surface_pressure <= 0:
+                raise InvalidSurfacePressureValueError("Invalid surface pressure value: must be positive")
+            
+            self.__start_surface_pressure = surface_pressure
         except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
+            raise InvalidSurfacePressureValueError("Invalid XML: Invalid surface pressure value") from e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
