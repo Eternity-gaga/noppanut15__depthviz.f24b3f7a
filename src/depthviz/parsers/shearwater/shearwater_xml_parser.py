@@ -102,7 +102,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__water_density: float = WATER_DENSITY_EN13319
         salinity = salinity.lower()
         if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
+            pass
         elif salinity == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
         elif salinity != "en13319":
@@ -139,7 +139,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             ) from e
         return dive_log
 
-    def __get_dive_log_records(self, dive_log: ET.Element) -> ET.Element:
+    def __get_dive_log_records(self, dive_log: ET.Element) ->ET.Element:
         """
         Returns the dive log records element from the dive log.
         Args:
@@ -149,9 +149,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         dive_log_records = dive_log.find("diveLogRecords")
         if dive_log_records is None:
-            raise DiveLogXmlInvalidElementError(
-                "Invalid XML: Dive log records not found"
-            )
+            raise DiveLogXmlInvalidElementError("Invalid XML: Dive log records not found")
         return dive_log_records
 
     def __set_start_surface_pressure(self, dive_log: ET.Element) -> None:
