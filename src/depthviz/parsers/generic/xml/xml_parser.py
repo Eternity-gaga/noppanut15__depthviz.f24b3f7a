@@ -39,6 +39,8 @@ class DiveLogXmlParser(DiveLogParser):
         Parameters:
         file_path (str): The path to the XML file to be parsed.
         """
+        with open(file_path, 'rb') as f:
+            data = f.read()
 
     @abstractmethod
     def get_time_data(self) -> list[float]:
