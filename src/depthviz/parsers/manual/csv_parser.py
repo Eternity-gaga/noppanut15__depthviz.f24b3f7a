@@ -22,10 +22,6 @@ class ManualCsvParser(DiveLogCsvParser):
     A class to parse a CSV file containing depth data.
     """
 
-    def __init__(self) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-
     def parse(self, file_path: str) -> None:
         """
         Parses a CSV file containing depth data.
@@ -75,6 +71,14 @@ class ManualCsvParser(DiveLogCsvParser):
                 f"Invalid CSV: File not found: {file_path}"
             ) from e
 
+    def get_depth_data(self) -> list[float]:
+        """
+        Returns the depth data parsed from the CSV file.
+        Returns:
+            The depth data parsed from the CSV file.
+        """
+        return self.__depth_data
+
     def get_time_data(self) -> list[float]:
         """
         Returns the time data parsed from the CSV file.
@@ -83,10 +87,6 @@ class ManualCsvParser(DiveLogCsvParser):
         """
         return self.__time_data
 
-    def get_depth_data(self) -> list[float]:
-        """
-        Returns the depth data parsed from the CSV file.
-        Returns:
-            The depth data parsed from the CSV file.
-        """
-        return self.__depth_data
+    def __init__(self) -> None:
+        self.__time_data: list[float] = []
+        self.__depth_data: list[float] = []
