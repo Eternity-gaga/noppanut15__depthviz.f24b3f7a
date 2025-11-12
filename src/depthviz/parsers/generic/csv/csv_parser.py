@@ -24,28 +24,34 @@ class DiveLogCsvParser(DiveLogParser):
     """
 
     @abstractmethod
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a CSV file containing depth data.
 
         Parameters:
         file_path (str): The path to the CSV file to be parsed.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the CSV file.
 
         Returns:
         list[float]: The time data parsed from the CSV file.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the CSV file.
 
         Returns:
         list[float]: The depth data parsed from the CSV file.
         """
+        """TODO: Implement this function"""
+        pass
