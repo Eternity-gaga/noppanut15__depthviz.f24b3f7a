@@ -37,7 +37,7 @@ class SuuntoFitParser(DiveLogFitParser):
         self.__descended: bool = False
         self.__ascended: bool = False
 
-    def __reset_dive_state(self) -> None:
+    def __reset_dive_state(self) ->None:
         """
         A method to reset the internal state of the dive extraction process.
         This is used to reset the state when a new dive is detected.
