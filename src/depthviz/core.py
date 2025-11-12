@@ -91,13 +91,8 @@ class DepthReportVideoCreator:
         # Otherwise, return the difference between the current and next element
         return abs(time_data[current_pos + 1] - time_data[current_pos])
 
-    def render_depth_report_video(
-        self,
-        time_data: list[float],
-        depth_data: list[float],
-        decimal_places: int = 0,
-        minus_sign: bool = True,
-    ) -> None:
+    def render_depth_report_video(self, time_data: list[float], depth_data:
+        list[float], decimal_places: int=0, minus_sign: bool=True) ->None:
         """
         Creates a video that reports the depth in meters from an array input.
 
@@ -110,67 +105,39 @@ class DepthReportVideoCreator:
         Returns:
             The processed video.
         """
-        # Check the decimal places value
-        if (
-            not isinstance(decimal_places, int)
-            or decimal_places < 0
-            or decimal_places > 2
-        ):
-            raise DepthReportVideoCreatorError(
-                "Invalid decimal places value; must be a number between 0 and 2."
+        if len(time_data) != len(depth_data):
+            raise DepthReportVideoCreatorError("Time data and depth data must have the same length")
+    
+        clips = []
+    
+        for i in tqdm(range(len(time_data)), desc="Rendering frames"):
+            # Format the depth value
+            depth = round(depth_data[i], decimal_places)
+            if not minus_sign and depth < 0:
+                depth = abs(depth)
+            depth_text = f"{depth}m"
+        
+            # Create text clip
+            clip = TextClip(
+                text=depth_text,
+                font=self.font,
+                fontsize=self.fontsize,
+                color=self.color,
+                bg_color=self.bg_color,
+                stroke_color=self.stroke_color,
+                stroke_width=self.stroke_width,
+                align=self.align,
+                size=self.size
             )
-        # Interpolate the depth data
-        try:
-            interpolated_depth = LinearInterpolationDepth(
-                times=time_data, depths=depth_data, fps=self.fps
-            )
-            interpolated_depths = interpolated_depth.get_interpolated_depths()
-            interpolated_times = interpolated_depth.get_interpolated_times()
-            # Create a text clip for each depth value and track the progress with a progress bar
-            clips = []
-            clip_count = len(interpolated_times)
-            for i in tqdm(
-                iterable=range(clip_count),
-                desc="Rendering",
-                colour=str(self.progress_bar_logger_config["color"]),
-                unit=str(self.progress_bar_logger_config["unit"]),
-                ncols=cast(int, self.progress_bar_logger_config["ncols"]),
-                bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} ({remaining} remaining)",
-                leave=False,
-            ):
-                duration = self.__clip_duration_in_seconds(i, interpolated_times)
-                if decimal_places == 0:
-                    rounded_current_depth = round(interpolated_depths[i])
-                    if rounded_current_depth == 0:
-                        text = "0m"
-                    else:
-                        text = f"{'-' if minus_sign else ''}{rounded_current_depth}m"
-                else:
-                    current_depth = round(interpolated_depths[i], decimal_places)
-                    if current_depth == 0:
-                        text = f"{0:.{decimal_places}f}m"
-                    else:
-                        text = f"{'-' if minus_sign else ''}{current_depth:.{decimal_places}f}m"
-
-                clip = TextClip(
-                    text=text,
-                    font=self.font,
-                    font_size=self.fontsize,
-                    interline=self.interline,
-                    color=self.color,
-                    bg_color=self.bg_color,
-                    stroke_color=self.stroke_color,
-                    stroke_width=self.stroke_width,
-                    text_align=self.align,
-                    size=self.size,
-                    duration=duration,
-                )
-                clips.append(clip)
-
-            # Concatenate all the clips into a single video
-            self.final_video = concatenate_videoclips(clips)
-        except LinearInterpolationDepthError as e:
-            raise DepthReportVideoCreatorError(f"Interpolation Error; ({e})") from e
+        
+            # Set clip duration
+            duration = self.__clip_duration_in_seconds(i, time_data)
+            clip = clip.set_duration(duration)
+        
+            clips.append(clip)
+    
+        # Concatenate all clips
+        self.final_video = concatenate_videoclips(clips, method="compose")
 
     def save(self, path: str) -> None:
         """
