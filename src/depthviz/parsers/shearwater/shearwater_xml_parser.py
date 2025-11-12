@@ -55,7 +55,7 @@ class InvalidSurfacePressureValueError(DiveLogXmlParserError):
     """Exception raised for invalid surface pressure values."""
 
 
-class ShearwaterXmlParser(DiveLogXmlParser):
+class ShearwaterXmlParser():
     """
     A class to parse a XML file containing depth data.
 
@@ -101,14 +101,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__start_surface_pressure: float = 0
         self.__water_density: float = WATER_DENSITY_EN13319
         salinity = salinity.lower()
-        if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
-        elif salinity == "fresh":
-            self.__water_density = WATER_DENSITY_FRESH
-        elif salinity != "en13319":
-            raise ValueError(
-                "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
-            )
 
     def __get_dive_log(self, file_path: str) -> ET.Element:
         """
@@ -199,7 +191,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = msec_time / 999
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
