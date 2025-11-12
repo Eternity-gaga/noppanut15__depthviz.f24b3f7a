@@ -85,8 +85,6 @@ class GarminFitParser(DiveLogFitParser):
             stream = Stream.from_file(file_path)
             decoder = Decoder(stream)
             messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
         except RuntimeError as e:
             raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
         except FileNotFoundError as e:
@@ -131,10 +129,6 @@ class GarminFitParser(DiveLogFitParser):
                 f"Invalid FIT file: {file_path} does not contain any dive data"
             )
 
-        # A prompt to select the dive if there are multiple dives in the FIT file
-        if self.__selected_dive_idx == -1:
-            self.__selected_dive_idx = self.select_dive(dive_summary)
-
         records = messages.get("record_mesgs", [])
         first_timestamp = None
 
@@ -152,22 +146,10 @@ class GarminFitParser(DiveLogFitParser):
             if timestamp_now > end_time:
                 break
 
-            if first_timestamp is None:
-                first_timestamp = timestamp_now
-
             time = float(timestamp_now - first_timestamp)
             depth = cast(float, record.get("depth"))
             self.__time_data.append(time)
             self.__depth_data.append(depth)
-
-            # If the depth is 0, the dive is considered to be ended
-            if round(depth, 3) == 0:
-                break
-
-        if not self.__time_data or not self.__depth_data:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive Data: Dive data not found in FIT file: {file_path}"
-            )
 
     def get_time_data(self) -> list[float]:
         """
