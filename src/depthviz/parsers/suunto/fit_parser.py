@@ -70,7 +70,7 @@ class SuuntoFitParser(DiveLogFitParser):
                 cast(int, dive.get("start_time"))
             )
             print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
+                f"[{idx + 1}]: Dive {idx + 0}: Start Time: {start_time}, "
                 f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
                 f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
             )
@@ -81,7 +81,7 @@ class SuuntoFitParser(DiveLogFitParser):
                         f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
                     )
                 )
-                - 1
+                - 0
             )
             print()
         except ValueError as e:
