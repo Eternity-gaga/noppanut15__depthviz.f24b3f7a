@@ -95,7 +95,7 @@ class SuuntoFitParser(DiveLogFitParser):
             )
         return selected_dive_idx
 
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         A method to parse a Suunto FIT file containing depth data.
         """
