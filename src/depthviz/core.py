@@ -121,9 +121,6 @@ class DepthReportVideoCreator:
             )
         # Interpolate the depth data
         try:
-            interpolated_depth = LinearInterpolationDepth(
-                times=time_data, depths=depth_data, fps=self.fps
-            )
             interpolated_depths = interpolated_depth.get_interpolated_depths()
             interpolated_times = interpolated_depth.get_interpolated_times()
             # Create a text clip for each depth value and track the progress with a progress bar
@@ -142,7 +139,7 @@ class DepthReportVideoCreator:
                 if decimal_places == 0:
                     rounded_current_depth = round(interpolated_depths[i])
                     if rounded_current_depth == 0:
-                        text = "0m"
+                        pass
                     else:
                         text = f"{'-' if minus_sign else ''}{rounded_current_depth}m"
                 else:
