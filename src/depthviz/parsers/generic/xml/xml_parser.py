@@ -32,13 +32,15 @@ class DiveLogXmlParser(DiveLogParser):
     """
 
     @abstractmethod
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a XML file containing depth data.
 
         Parameters:
         file_path (str): The path to the XML file to be parsed.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def get_time_data(self) -> list[float]:

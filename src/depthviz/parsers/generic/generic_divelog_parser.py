@@ -10,7 +10,7 @@ class DiveLogParserError(Exception):
     """Base class for exceptions in this module."""
 
 
-class DiveLogFileNotFoundError(DiveLogParserError):
+class DiveLogFileNotFoundError(IOError):
     """Exception raised for file not found errors."""
 
 
