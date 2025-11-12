@@ -152,9 +152,6 @@ class SuuntoFitParser(DiveLogFitParser):
         dive_summary = []
         raw_extracted_dive_logs: list[dict[str, Any]] = []
         records = messages.get("record_mesgs", [])
-
-        # Used for comparing the depth values to detect the start and end of a dive
-        previous_depth = 0
         previous_record = None
 
         for record in records:
@@ -215,7 +212,6 @@ class SuuntoFitParser(DiveLogFitParser):
         for log in raw_extracted_dive_logs:
             if log["max_depth"] > LOWEST_MAX_DEPTH:
                 start_time = log["data"][0]["timestamp"]
-                end_time = log["data"][-1]["timestamp"]
                 max_depth = log["max_depth"]
                 bottom_time = end_time - start_time
                 dive_summary.append(
