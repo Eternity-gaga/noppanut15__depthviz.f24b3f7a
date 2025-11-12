@@ -36,42 +36,6 @@ class DepthReportVideoCreator:
     Class to create a video that reports the depth in meters from an array input.
     """
 
-    def __init__(
-        self,
-        font: str = DEFAULT_FONT,
-        fontsize: int = 100,
-        interline: int = -20,
-        color: str = "white",
-        bg_color: str = "black",
-        stroke_color: str = "black",
-        stroke_width: int = 2,
-        align: str = "center",
-        size: Tuple[int, int] = (640, 360),
-        fps: int = 25,
-    ):
-        self.font = font
-        self.fontsize = fontsize
-        self.interline = interline
-        self.color = color
-        self.bg_color = bg_color
-        self.stroke_color = stroke_color
-        self.stroke_width = stroke_width
-        self.align = align
-        self.size = size
-        self.fps = fps
-        self.final_video = None
-        self.progress_bar_logger_config = {
-            "unit": "f",
-            "color": "#3982d8",
-            "ncols": 70,
-        }
-
-        # Validate the font file
-        self.__font_validate()
-
-        # Validate the background color
-        self.__bg_color_validate()
-
     def __clip_duration_in_seconds(
         self, current_pos: int, time_data: list[float]
     ) -> float:
