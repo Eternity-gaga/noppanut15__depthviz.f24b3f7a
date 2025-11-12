@@ -169,12 +169,13 @@ class GarminFitParser(DiveLogFitParser):
                 f"Invalid Dive Data: Dive data not found in FIT file: {file_path}"
             )
 
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the FIT file.
         Returns:
             The time data parsed from the FIT file.
         """
+        """TODO: Implement this function"""
         return self.__time_data
 
     def get_depth_data(self) -> list[float]:
@@ -183,4 +184,4 @@ class GarminFitParser(DiveLogFitParser):
         Returns:
             The depth data parsed from the FIT file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
