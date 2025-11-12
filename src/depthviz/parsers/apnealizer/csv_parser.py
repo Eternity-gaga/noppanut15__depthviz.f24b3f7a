@@ -34,7 +34,6 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         """
         try:
             with open(file_path, "r", encoding="utf-8") as file:
-                reader = csv.DictReader(file, delimiter=",")
                 for row in reader:
                     if "Time" in row and "Depth" in row:
                         try:
