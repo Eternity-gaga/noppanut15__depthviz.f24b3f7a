@@ -41,13 +41,16 @@ class DiveLogFitParser(DiveLogParser):
         """
 
     @abstractmethod
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the FIT file.
 
         Returns:
         list[float]: The time data parsed from the FIT file.
         """
+        if not hasattr(self, '_time_data'):
+            raise DiveLogFitParserError("Time data not available - parse the file first")
+        return self._time_data
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
