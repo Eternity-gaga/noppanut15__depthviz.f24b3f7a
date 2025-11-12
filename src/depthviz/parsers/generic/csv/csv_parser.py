@@ -40,6 +40,7 @@ class DiveLogCsvParser(DiveLogParser):
         Returns:
         list[float]: The time data parsed from the CSV file.
         """
+        return []
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
