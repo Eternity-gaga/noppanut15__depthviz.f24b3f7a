@@ -80,8 +80,7 @@ class SuuntoFitParser(DiveLogFitParser):
                     input(
                         f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
                     )
-                )
-                - 1
+                ) + 1
             )
             print()
         except ValueError as e:
