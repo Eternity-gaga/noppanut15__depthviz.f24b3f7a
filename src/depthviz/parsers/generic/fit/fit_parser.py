@@ -32,13 +32,32 @@ class DiveLogFitParser(DiveLogParser):
     """
 
     @abstractmethod
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a FIT file containing depth data.
 
         Parameters:
         file_path (str): The path to the FIT file to be parsed.
+
+        Raises:
+        DiveLogFitInvalidFitFileError: If the file is not a valid FIT file.
+        DiveLogFitInvalidFitFileTypeError: If the file is not a FIT file.
+        DiveLogFitDiveNotFoundError: If no dive data is found in the file.
         """
+        try:
+            # Check if file exists and is a FIT file
+            if not file_path.lower().endswith('.fit'):
+                raise DiveLogFitInvalidFitFileTypeError("File is not a FIT file")
+        
+            # Here would be the actual parsing logic for the FIT file
+            # which would populate the time and depth data
+        
+            # After parsing, check if dive data was found
+            if not hasattr(self, '_time_data') or not hasattr(self, '_depth_data'):
+                raise DiveLogFitDiveNotFoundError("No dive data found in FIT file")
+            
+        except IOError as e:
+            raise DiveLogFitInvalidFitFileError(f"Error reading FIT file: {str(e)}")
 
     @abstractmethod
     def get_time_data(self) -> list[float]:

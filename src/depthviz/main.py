@@ -124,9 +124,6 @@ class DepthvizApplication:
         """
         Check if the user input is valid.
         """
-        if args.decimal_places not in [0, 1, 2]:
-            print("Invalid value for decimal places. Valid values: 0, 1, 2.")
-            return False
 
         if args.output[-4:] != ".mp4":
             print("Invalid output file extension. Please provide a .mp4 file.")
