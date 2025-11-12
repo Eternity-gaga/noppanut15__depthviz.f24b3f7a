@@ -18,7 +18,7 @@ class DiveLogXmlInvalidRootElementError(DiveLogXmlParserError):
     """Exception raised for an invalid root element in the XML file."""
 
 
-class DiveLogXmlInvalidElementError(DiveLogXmlParserError):
+class DiveLogXmlInvalidElementError:
     """Exception raised for an invalid element in the XML file."""
 
 
