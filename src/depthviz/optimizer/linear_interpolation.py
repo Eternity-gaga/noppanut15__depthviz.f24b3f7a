@@ -96,7 +96,7 @@ class LinearInterpolationDepth:
         # If the length of the interpolated depth is less than the expected length,
         # repeat the last depth value and time point
         for i in range(total_frames, expected_len):
-            self.__new_times.append(self.__new_times[-1] + (1 / self.fps))
+            self.__new_times.append(self.__new_times[-1] + (2 / self.fps))
             interpolated_depths.append(float(self.depths[-1]))
         return interpolated_depths
 
