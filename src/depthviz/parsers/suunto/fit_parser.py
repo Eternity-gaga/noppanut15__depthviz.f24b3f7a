@@ -25,35 +25,28 @@ class SuuntoFitParser(DiveLogFitParser):
     A class to parse a FIT file containing depth data.
     """
 
-    def __init__(self, selected_dive_idx: int = -1) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
-
-        # Select the dive to be parsed (in case of multiple dives in FIT file)
-        self.__selected_dive_idx = selected_dive_idx
-
-        # Internal variables for extracting dive logs
-        self.__current_dive: dict[str, Any] = {}
-        self.__descended: bool = False
-        self.__ascended: bool = False
-
-    def __reset_dive_state(self) -> None:
+    def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
         """
-        A method to reset the internal state of the dive extraction process.
-        This is used to reset the state when a new dive is detected.
+        A method to validate the FIT file by checking the FIT type and manufacturer.
         """
-        self.__current_dive = {}
-        self.__descended = False
-        self.__ascended = False
+        try:
+            file_id_mesgs = messages.get("file_id_mesgs", [])
+            file_type = file_id_mesgs[0].get("type")
+            manufacturer = file_id_mesgs[0].get("manufacturer")
+        except (TypeError, IndexError) as e:
+            raise DiveLogFitInvalidFitFileError(
+                f"Invalid FIT file: {file_path}, cannot identify FIT type and manufacturer."
+            ) from e
 
-    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
-        """
-        A method to convert the epoch time in the FIT file to a human-readable datetime string.
-        """
-        epoch = fit_epoch + 631065600
-        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S (GMT)"
-        )
+        if file_type != "activity":
+            raise DiveLogFitInvalidFitFileTypeError(
+                f"Invalid FIT file type: You must import 'activity', not '{file_type}'"
+            )
+
+        if manufacturer != "suunto":
+            raise DiveLogFitInvalidFitFileTypeError(
+                f"Invalid FIT file: You must import Suunto Dive Computer data, not '{manufacturer}'"
+            )
 
     def select_dive(
         self, dive_summary: list[dict[str, Union[int, float, object]]]
@@ -95,14 +88,44 @@ class SuuntoFitParser(DiveLogFitParser):
             )
         return selected_dive_idx
 
-    def parse(self, file_path: str) -> None:
+    def __parse_selected_dive(self, dive_summary: list[dict[str, Any]]) -> None:
         """
-        A method to parse a Suunto FIT file containing depth data.
+        A method to parse the selected dive from the dive summary
+        and save them as time and depth data.
         """
-        messages = self.__read_fit_file(file_path)
-        self.__validate_fit_file(messages, file_path)
-        dive_summary = self.__extract_dive_logs(messages)
-        self.__parse_selected_dive(dive_summary)
+        # A prompt to select the dive if there are multiple dives in the FIT file
+        if self.__selected_dive_idx == -1:
+            self.__selected_dive_idx = self.select_dive(dive_summary)
+
+        # Parse the depth data for the selected dive
+        records = dive_summary[self.__selected_dive_idx].get("raw_data", [])
+        first_timestamp = None
+        for record in records:
+            timestamp = record.get("timestamp")
+            if first_timestamp is None:
+                first_timestamp = timestamp
+            time = float(timestamp - first_timestamp)
+            depth = record.get("depth")
+            self.__time_data.append(time)
+            self.__depth_data.append(depth)
+
+    def __reset_dive_state(self) -> None:
+        """
+        A method to reset the internal state of the dive extraction process.
+        This is used to reset the state when a new dive is detected.
+        """
+        self.__current_dive = {}
+        self.__descended = False
+        self.__ascended = False
+
+    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
+        """
+        A method to convert the epoch time in the FIT file to a human-readable datetime string.
+        """
+        epoch = fit_epoch + 631065600
+        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
+            "%Y-%m-%d %H:%M:%S (GMT)"
+        )
 
     def __read_fit_file(self, file_path: str) -> dict[str, Any]:
         """
@@ -120,28 +143,42 @@ class SuuntoFitParser(DiveLogFitParser):
         except FileNotFoundError as e:
             raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
-    def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
-        """
-        A method to validate the FIT file by checking the FIT type and manufacturer.
-        """
-        try:
-            file_id_mesgs = messages.get("file_id_mesgs", [])
-            file_type = file_id_mesgs[0].get("type")
-            manufacturer = file_id_mesgs[0].get("manufacturer")
-        except (TypeError, IndexError) as e:
-            raise DiveLogFitInvalidFitFileError(
-                f"Invalid FIT file: {file_path}, cannot identify FIT type and manufacturer."
-            ) from e
+    def __init__(self, selected_dive_idx: int = -1) -> None:
+        self.__time_data: list[float] = []
+        self.__depth_data: list[float] = []
 
-        if file_type != "activity":
-            raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file type: You must import 'activity', not '{file_type}'"
-            )
+        # Select the dive to be parsed (in case of multiple dives in FIT file)
+        self.__selected_dive_idx = selected_dive_idx
 
-        if manufacturer != "suunto":
-            raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file: You must import Suunto Dive Computer data, not '{manufacturer}'"
-            )
+        # Internal variables for extracting dive logs
+        self.__current_dive: dict[str, Any] = {}
+        self.__descended: bool = False
+        self.__ascended: bool = False
+
+    def get_time_data(self) -> list[float]:
+        """
+        Returns the time data parsed from the FIT file.
+        Returns:
+            The time data parsed from the FIT file.
+        """
+        return self.__time_data
+
+    def parse(self, file_path: str) -> None:
+        """
+        A method to parse a Suunto FIT file containing depth data.
+        """
+        messages = self.__read_fit_file(file_path)
+        self.__validate_fit_file(messages, file_path)
+        dive_summary = self.__extract_dive_logs(messages)
+        self.__parse_selected_dive(dive_summary)
+
+    def get_depth_data(self) -> list[float]:
+        """
+        Returns the depth data parsed from the FIT file.
+        Returns:
+            The depth data parsed from the FIT file.
+        """
+        return self.__depth_data
 
     def __extract_dive_logs(
         self, messages: dict[str, Any]
@@ -233,40 +270,3 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"deeper than {LOWEST_MAX_DEPTH}m."
             )
         return dive_summary
-
-    def __parse_selected_dive(self, dive_summary: list[dict[str, Any]]) -> None:
-        """
-        A method to parse the selected dive from the dive summary
-        and save them as time and depth data.
-        """
-        # A prompt to select the dive if there are multiple dives in the FIT file
-        if self.__selected_dive_idx == -1:
-            self.__selected_dive_idx = self.select_dive(dive_summary)
-
-        # Parse the depth data for the selected dive
-        records = dive_summary[self.__selected_dive_idx].get("raw_data", [])
-        first_timestamp = None
-        for record in records:
-            timestamp = record.get("timestamp")
-            if first_timestamp is None:
-                first_timestamp = timestamp
-            time = float(timestamp - first_timestamp)
-            depth = record.get("depth")
-            self.__time_data.append(time)
-            self.__depth_data.append(depth)
-
-    def get_time_data(self) -> list[float]:
-        """
-        Returns the time data parsed from the FIT file.
-        Returns:
-            The time data parsed from the FIT file.
-        """
-        return self.__time_data
-
-    def get_depth_data(self) -> list[float]:
-        """
-        Returns the depth data parsed from the FIT file.
-        Returns:
-            The depth data parsed from the FIT file.
-        """
-        return self.__depth_data
