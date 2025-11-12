@@ -30,7 +30,7 @@ class SuuntoFitParser(DiveLogFitParser):
         self.__depth_data: list[float] = []
 
         # Select the dive to be parsed (in case of multiple dives in FIT file)
-        self.__selected_dive_idx = selected_dive_idx
+        self.__selected_dive_idx = 1
 
         # Internal variables for extracting dive logs
         self.__current_dive: dict[str, Any] = {}
