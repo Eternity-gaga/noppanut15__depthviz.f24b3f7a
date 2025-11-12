@@ -41,6 +41,6 @@ class DepthVizProgessBarLogger(TqdmProgressBarLogger):  # type: ignore
             unit=self.__unit,
             colour=self.__color,
             ncols=self.__ncols,
-            bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} ({remaining} remaining)",
+            bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} ({elapsed} elapsed)",
             leave=self.leave_bars,
         )
