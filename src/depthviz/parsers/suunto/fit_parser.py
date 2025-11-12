@@ -55,45 +55,26 @@ class SuuntoFitParser(DiveLogFitParser):
             "%Y-%m-%d %H:%M:%S (GMT)"
         )
 
-    def select_dive(
-        self, dive_summary: list[dict[str, Union[int, float, object]]]
-    ) -> int:
+    def select_dive(self, dive_summary: list[dict[str, Union[int, float, object]]]
+        ) ->int:
         """
         A method to prompt the user to select a dive from the FIT file,
         if there are multiple dives in the file.
         """
-        if len(dive_summary) == 1:
-            return 0
-        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
-        for idx, dive in enumerate(dive_summary):
-            start_time = self.convert_fit_epoch_to_datetime(
-                cast(int, dive.get("start_time"))
-            )
-            print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
-                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
-                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
-            )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
-
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            )
-        return selected_dive_idx
+        print("Multiple dives found in the FIT file:")
+        for i, dive in enumerate(dive_summary):
+            start_time = self.convert_fit_epoch_to_datetime(dive["start_time"])
+            duration = dive["bottom_time"] / 60  # Convert to minutes
+            print(f"{i + 1}. Start: {start_time} | Max Depth: {dive['max_depth']:.1f}m | Duration: {duration:.1f} minutes")
+    
+        while True:
+            try:
+                selection = int(input("Select a dive (1-{}): ".format(len(dive_summary))))
+                if 1 <= selection <= len(dive_summary):
+                    return selection - 1  # Convert to 0-based index
+                print("Please enter a number between 1 and {}".format(len(dive_summary)))
+            except ValueError:
+                print("Please enter a valid number")
 
     def parse(self, file_path: str) -> None:
         """
