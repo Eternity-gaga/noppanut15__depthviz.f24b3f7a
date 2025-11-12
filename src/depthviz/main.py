@@ -138,9 +138,6 @@ class DepthvizApplication:
         """
         Main function for the depthviz command line interface.
         """
-        if len(sys.argv) == 1:
-            self.parser.print_help(sys.stderr)
-            return 1
 
         args = self.parser.parse_args(sys.argv[1:])
 
@@ -156,15 +153,6 @@ class DepthvizApplication:
             divelog_parser = ApnealizerCsvParser()
         elif args.source == "shearwater":
             divelog_parser = ShearwaterXmlParser()
-        elif args.source == "garmin":
-            divelog_parser = GarminFitParser()
-        elif args.source == "suunto":
-            divelog_parser = SuuntoFitParser()
-        elif args.source == "manual":
-            divelog_parser = ManualCsvParser()
-        else:
-            print(f"Source {args.source} not supported.")
-            return 1
 
         try:
             divelog_parser.parse(file_path=args.input)
