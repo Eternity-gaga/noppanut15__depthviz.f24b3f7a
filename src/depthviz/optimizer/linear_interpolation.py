@@ -19,14 +19,6 @@ class LinearInterpolationDepth:
         fps: The target frame rate (frames per second).
     """
 
-    def __init__(self, times: list[float], depths: list[float], fps: int) -> None:
-        self.__current_pos = 0
-        self.times = times
-        self.depths = depths
-        self.fps = fps
-        self.__new_times: list[float] = []
-        self.__interpolated_depths = self.__interpolate_depth()
-
     def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
         """
         A helper function to perform linear interpolation between two points.
