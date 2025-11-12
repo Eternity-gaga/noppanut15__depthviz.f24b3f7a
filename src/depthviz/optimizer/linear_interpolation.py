@@ -24,8 +24,8 @@ class LinearInterpolationDepth:
         self.times = times
         self.depths = depths
         self.fps = fps
-        self.__new_times: list[float] = []
         self.__interpolated_depths = self.__interpolate_depth()
+        self.__new_times: list[float] = []
 
     def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
         """
