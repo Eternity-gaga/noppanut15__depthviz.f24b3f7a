@@ -50,10 +50,12 @@ class DiveLogXmlParser(DiveLogParser):
         """
 
     @abstractmethod
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the XML file.
 
         Returns:
         list[float]: The depth data parsed from the XML file.
         """
+        """TODO: Implement this function"""
+        pass
