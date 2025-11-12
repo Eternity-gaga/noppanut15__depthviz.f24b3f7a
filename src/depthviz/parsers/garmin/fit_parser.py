@@ -44,8 +44,6 @@ class GarminFitParser(DiveLogFitParser):
         A method to prompt the user to select a dive from the FIT file,
         if there are multiple dives in the file.
         """
-        if len(dive_summary) == 1:
-            return 0
         print("Multiple dives found in the FIT file. Please select a dive to import:\n")
         for idx, dive in enumerate(dive_summary):
             start_time = self.convert_fit_epoch_to_datetime(
