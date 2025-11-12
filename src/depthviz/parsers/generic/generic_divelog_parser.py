@@ -10,7 +10,7 @@ class DiveLogParserError(Exception):
     """Base class for exceptions in this module."""
 
 
-class DiveLogFileNotFoundError(DiveLogParserError):
+class DiveLogFileNotFoundError(IOError):
     """Exception raised for file not found errors."""
 
 
@@ -41,13 +41,15 @@ class DiveLogParser(ABC):
         """
 
     @abstractmethod
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the dive log file.
 
         Returns:
         list[float]: The time data parsed from the dive log file.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
