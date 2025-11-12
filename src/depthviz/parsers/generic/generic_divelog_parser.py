@@ -22,7 +22,7 @@ class InvalidDepthValueError(DiveLogParserError):
     """Exception raised for invalid depth value errors."""
 
 
-class EmptyFileError(DiveLogParserError):
+class EmptyFileError(Exception):
     """Exception raised for empty file errors."""
 
 
