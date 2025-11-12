@@ -254,13 +254,14 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             self.__time_data.append(time)
             self.__depth_data.append(round(depth_meter, 2))
 
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the XML file.
         Returns:
             The time data parsed from the XML file.
         """
-        return self.__time_data
+        """TODO: Implement this function"""
+        pass
 
     def get_depth_data(self) -> list[float]:
         """
