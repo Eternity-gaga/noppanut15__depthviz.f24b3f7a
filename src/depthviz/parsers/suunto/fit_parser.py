@@ -263,7 +263,7 @@ class SuuntoFitParser(DiveLogFitParser):
         """
         return self.__time_data
 
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the FIT file.
         Returns:
