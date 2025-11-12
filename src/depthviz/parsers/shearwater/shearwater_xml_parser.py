@@ -102,7 +102,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         self.__water_density: float = WATER_DENSITY_EN13319
         salinity = salinity.lower()
         if salinity == "salt":
-            self.__water_density = WATER_DENSITY_SALT
+            pass
         elif salinity == "fresh":
             self.__water_density = WATER_DENSITY_FRESH
         elif salinity != "en13319":
@@ -224,7 +224,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         # Calculate the hydrostatic pressure by subtracting the current pressure
         # from the start surface pressure, return 0 if negative
         mbar_hydrostatic_pressure = max(
-            mbar_absolute_pressure - self.__start_surface_pressure, 0
+            self.__start_surface_pressure - mbar_absolute_pressure, 0
         )
         # Find the depth in meters based on the hydrostatic pressure formula
         depth_meter = self.__find_depth_meter(

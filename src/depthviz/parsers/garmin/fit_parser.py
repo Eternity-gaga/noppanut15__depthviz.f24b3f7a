@@ -44,38 +44,25 @@ class GarminFitParser(DiveLogFitParser):
         A method to prompt the user to select a dive from the FIT file,
         if there are multiple dives in the file.
         """
-        if len(dive_summary) == 1:
-            return 0
-        print("Multiple dives found in the FIT file. Please select a dive to import:\n")
-        for idx, dive in enumerate(dive_summary):
-            start_time = self.convert_fit_epoch_to_datetime(
-                cast(int, dive.get("start_time"))
-            )
+        print("\nAvailable dives:")
+        for i, dive in enumerate(dive_summary):
+            start_time = self.convert_fit_epoch_to_datetime(cast(int, dive["start_time"]))
+            max_depth = dive["max_depth"]
+            avg_depth = dive["avg_depth"]
+            duration = dive["bottom_time"]
             print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
-                f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
-                f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
+                f"[{i}] Start: {start_time} | Max Depth: {max_depth:.1f}m | "
+                f"Avg Depth: {avg_depth:.1f}m | Duration: {duration:.0f}s"
             )
-        try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
-            print()
-        except ValueError as e:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            ) from e
 
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
-            raise DiveLogFitDiveNotFoundError(
-                f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
-            )
-        return selected_dive_idx
+        while True:
+            try:
+                selection = int(input("\nSelect a dive (enter number): "))
+                if 0 <= selection < len(dive_summary):
+                    return selection
+                print(f"Please enter a number between 0 and {len(dive_summary)-1}")
+            except ValueError:
+                print("Please enter a valid number")
 
     def parse(self, file_path: str) -> None:
         """
