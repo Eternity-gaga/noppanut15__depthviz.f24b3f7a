@@ -43,12 +43,6 @@ class ApnealizerCsvParser(DiveLogCsvParser):
                             raise InvalidTimeValueError(
                                 "Invalid CSV: Invalid time values"
                             ) from e
-                        try:
-                            self.__depth_data.append(float(row["Depth"]))
-                        except ValueError as e:
-                            raise InvalidDepthValueError(
-                                "Invalid CSV: Invalid depth values"
-                            ) from e
                     else:
                         raise DiveLogCsvInvalidHeaderError(
                             "Invalid CSV: Target header not found"
