@@ -38,17 +38,21 @@ class ApnealizerCsvParser(DiveLogCsvParser):
                 for row in reader:
                     if "Time" in row and "Depth" in row:
                         try:
-                            self.__time_data.append(float(row["Time"]))
-                        except ValueError as e:
-                            raise InvalidTimeValueError(
-                                "Invalid CSV: Invalid time values"
-                            ) from e
+                            time_val = row["Time"].strip()
+                            if not time_val:
+                                self.__time_data.append(0.0)
+                            else:
+                                self.__time_data.append(float(time_val))
+                        except ValueError:
+                            continue
                         try:
-                            self.__depth_data.append(float(row["Depth"]))
-                        except ValueError as e:
-                            raise InvalidDepthValueError(
-                                "Invalid CSV: Invalid depth values"
-                            ) from e
+                            depth_val = row["Depth"].strip()
+                            if not depth_val:
+                                self.__depth_data.append(0.0)
+                            else:
+                                self.__depth_data.append(float(depth_val))
+                        except ValueError:
+                            continue
                     else:
                         raise DiveLogCsvInvalidHeaderError(
                             "Invalid CSV: Target header not found"
