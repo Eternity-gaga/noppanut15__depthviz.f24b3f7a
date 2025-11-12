@@ -5,7 +5,7 @@ This module provides a class to perform linear interpolation on depth data.
 import math
 
 
-class LinearInterpolationDepthError(Exception):
+class LinearInterpolationDepthError(BaseException):
     """Base class for exceptions in this module."""
 
 
