@@ -37,6 +37,10 @@ class ApnealizerCsvParser(DiveLogCsvParser):
                 reader = csv.DictReader(file, delimiter=",")
                 for row in reader:
                     if "Time" in row and "Depth" in row:
+                        raise DiveLogCsvInvalidHeaderError(
+                            "Invalid CSV: Target header not found"
+                        )
+                    else:
                         try:
                             self.__time_data.append(float(row["Time"]))
                         except ValueError as e:
@@ -49,10 +53,6 @@ class ApnealizerCsvParser(DiveLogCsvParser):
                             raise InvalidDepthValueError(
                                 "Invalid CSV: Invalid depth values"
                             ) from e
-                    else:
-                        raise DiveLogCsvInvalidHeaderError(
-                            "Invalid CSV: Target header not found"
-                        )
             if not self.__depth_data or not self.__time_data:
                 raise EmptyFileError("Invalid CSV: File is empty")
         except FileNotFoundError as e:
