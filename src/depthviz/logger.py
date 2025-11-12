@@ -30,17 +30,13 @@ class DepthVizProgessBarLogger(TqdmProgressBarLogger):  # type: ignore
         self.__color = color
         self.__ncols = ncols
 
-    def new_tqdm_bar(self, bar: str) -> None:
+    def new_tqdm_bar(self, bar: str) ->None:
         """Create a new tqdm bar, possibly replacing an existing one."""
-        if (bar in self.tqdm_bars) and (self.tqdm_bars[bar] is not None):
-            self.close_tqdm_bar(bar)
-        infos = self.bars[bar]
-        self.tqdm_bars[bar] = self.tqdm(
-            total=infos["total"],
+        self.bars[bar] = self.tqdm_cls(
+            total=None,
             desc=self.__description,
             unit=self.__unit,
-            colour=self.__color,
+            bar_format="{l_bar}%s{bar}%s{r_bar}" % (self.__color, self.__color),
             ncols=self.__ncols,
-            bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} ({remaining} remaining)",
-            leave=self.leave_bars,
+            leave=False,
         )
