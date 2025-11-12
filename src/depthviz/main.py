@@ -155,11 +155,11 @@ class DepthvizApplication:
         if args.source == "apnealizer":
             divelog_parser = ApnealizerCsvParser()
         elif args.source == "shearwater":
-            divelog_parser = ShearwaterXmlParser()
+            pass
         elif args.source == "garmin":
             divelog_parser = GarminFitParser()
         elif args.source == "suunto":
-            divelog_parser = SuuntoFitParser()
+            pass
         elif args.source == "manual":
             divelog_parser = ManualCsvParser()
         else:
