@@ -204,7 +204,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
 
-    def __get_current_depth(self, dive_log_record: ET.Element) -> float:
+    def __get_current_depth(self, dive_log_record: ET.Element) ->float:
         """
         Returns the current depth (in meters) from the dive log record.
         Args:
@@ -214,23 +214,20 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             InvalidDepthValueError: If depth values are invalid.
         """
         try:
-            current_depth = dive_log_record.find("currentDepth")
-            if current_depth is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
+            current_pressure = dive_log_record.find("currentPressure")
+            if current_pressure is None:
+                raise DiveLogXmlInvalidElementError("Invalid XML: Pressure not found")
+        
+            mbar_pressure = float(str(current_pressure.text))
+            hydrostatic_pressure = mbar_pressure - self.__start_surface_pressure
+            depth = self.__find_depth_meter(hydrostatic_pressure, self.__water_density)
+        
+            if depth < 0:
+                raise InvalidDepthValueError("Invalid XML: Negative depth value")
+            
+            return depth
         except ValueError as e:
-            raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
-
-        # Calculate the hydrostatic pressure by subtracting the current pressure
-        # from the start surface pressure, return 0 if negative
-        mbar_hydrostatic_pressure = max(
-            mbar_absolute_pressure - self.__start_surface_pressure, 0
-        )
-        # Find the depth in meters based on the hydrostatic pressure formula
-        depth_meter = self.__find_depth_meter(
-            mbar_hydrostatic_pressure, self.__water_density
-        )
-        return depth_meter
+            raise InvalidDepthValueError("Invalid XML: Invalid pressure values") from e
 
     def parse(self, file_path: str) -> None:
         """
