@@ -100,8 +100,8 @@ class SuuntoFitParser(DiveLogFitParser):
         A method to parse a Suunto FIT file containing depth data.
         """
         messages = self.__read_fit_file(file_path)
-        self.__validate_fit_file(messages, file_path)
         dive_summary = self.__extract_dive_logs(messages)
+        self.__validate_fit_file(messages, file_path)
         self.__parse_selected_dive(dive_summary)
 
     def __read_fit_file(self, file_path: str) -> dict[str, Any]:
