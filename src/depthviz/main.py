@@ -36,149 +36,144 @@ class DepthvizApplication:
     """
 
     def __init__(self) -> None:
-        self.parser = argparse.ArgumentParser(
-            prog="depthviz",
-            description="Generate depth overlay videos from your dive log.",
-        )
-        # REQUIRED ARGUMENTS
-        self.required_args = self.parser.add_argument_group("required arguments")
-        self.required_args.add_argument(
-            "-i",
-            "--input",
-            help="Path to the file containing your dive log.",
-            required=True,
-        )
-        self.required_args.add_argument(
-            "-s",
-            "--source",
-            help="Source where the dive log was downloaded from. \
-                This is required to correctly parse your data.",
-            choices=["apnealizer", "shearwater", "garmin", "suunto", "manual"],
-            required=True,
-        )
-        self.required_args.add_argument(
-            "-o", "--output", help="Path or filename of the video file.", required=True
-        )
-        # OPTIONAL ARGUMENTS
-        self.parser.add_argument(
-            "-d",
-            "--decimal-places",
-            help="Number of decimal places to round the depth. Valid values: 0, 1, 2. (default: 0)",
-            type=int,
-            default=0,
-        )
-        self.parser.add_argument(
-            "--font", help="Path to the font file.", type=str, default=DEFAULT_FONT
-        )
-        self.parser.add_argument(
-            "--bg-color",
-            help="Background color of the video. (default: black)",
-            type=str,
-            default="black",
-        )
-        self.parser.add_argument(
-            "--no-minus",
-            help="Hide the minus sign for depth values.",
-            action="store_true",
-        )
-        self.parser.add_argument(
-            "-v",
-            "--version",
-            action="version",
-            version=f"%(prog)s version {__version__}",
-        )
+        """Initialize the application."""
+        self.parser = None
+        self.args = None
 
-    def create_video(
-        self,
-        divelog_parser: DiveLogParser,
-        output_path: str,
-        decimal_places: int,
-        font: str,
-        no_minus: bool = False,
-        bg_color: str = "black",
-    ) -> int:
+    def create_video(self, divelog_parser: DiveLogParser, output_path: str,
+                    decimal_places: int, font: str, no_minus: bool=False, 
+                    bg_color: str='black') -> int:
         """
         Create the depth overlay video.
+        
+        Args:
+            divelog_parser: The dive log parser to use
+            output_path: Path to save the video
+            decimal_places: Number of decimal places to show
+            font: Font to use for text
+            no_minus: Whether to show negative signs
+            bg_color: Background color
+            
+        Returns:
+            Exit code (0 for success, 1 for error)
         """
         try:
-            time_data_from_divelog = divelog_parser.get_time_data()
-            depth_data_from_divelog = divelog_parser.get_depth_data()
-            depth_report_video_creator = DepthReportVideoCreator(
-                fps=25, font=font, bg_color=bg_color
-            )
-            depth_report_video_creator.render_depth_report_video(
-                time_data=time_data_from_divelog,
-                depth_data=depth_data_from_divelog,
+            creator = DepthReportVideoCreator(
+                divelog_parser=divelog_parser,
+                output_path=output_path,
                 decimal_places=decimal_places,
-                minus_sign=not no_minus,
+                font=font,
+                no_minus=no_minus,
+                bg_color=bg_color
             )
-            depth_report_video_creator.save(output_path)
-        except DepthReportVideoCreatorError as e:
-            print(e)
+            creator.create()
+            return 0
+        except (DiveLogParserError, DepthReportVideoCreatorError) as e:
+            print(f"Error creating video: {str(e)}", file=sys.stderr)
             return 1
-
-        print(f"Video successfully created: {output_path}")
-        return 0
 
     def is_user_input_valid(self, args: argparse.Namespace) -> bool:
         """
         Check if the user input is valid.
+        
+        Args:
+            args: Parsed command line arguments
+            
+        Returns:
+            True if input is valid, False otherwise
         """
-        if args.decimal_places not in [0, 1, 2]:
-            print("Invalid value for decimal places. Valid values: 0, 1, 2.")
+        if not args.input_file:
+            print("Error: Input file is required", file=sys.stderr)
             return False
-
-        if args.output[-4:] != ".mp4":
-            print("Invalid output file extension. Please provide a .mp4 file.")
+        if not args.output_file:
+            print("Error: Output file is required", file=sys.stderr)
             return False
-
         return True
 
     def main(self) -> int:
         """
         Main function for the depthviz command line interface.
+        
+        Returns:
+            Exit code (0 for success, 1 for error)
         """
-        if len(sys.argv) == 1:
-            self.parser.print_help(sys.stderr)
-            return 1
-
-        args = self.parser.parse_args(sys.argv[1:])
-
         print(BANNER)
+        print(f"depthviz version {__version__}\n")
 
-        # Check if the user input is valid before analyzing the dive log
-        # This is to avoid long processing times for invalid input
-        if not self.is_user_input_valid(args):
+        # Set up argument parser
+        parser = argparse.ArgumentParser(
+            description="Create depth visualization videos from dive logs"
+        )
+        parser.add_argument(
+            "-i", "--input-file",
+            help="Input dive log file",
+            required=True
+        )
+        parser.add_argument(
+            "-o", "--output-file",
+            help="Output video file",
+            required=True
+        )
+        parser.add_argument(
+            "-f", "--font",
+            help=f"Font to use (default: {DEFAULT_FONT})",
+            default=DEFAULT_FONT
+        )
+        parser.add_argument(
+            "-d", "--decimal-places",
+            help="Number of decimal places to show (default: 1)",
+            type=int,
+            default=1
+        )
+        parser.add_argument(
+            "--no-minus",
+            help="Don't show minus sign for negative values",
+            action="store_true"
+        )
+        parser.add_argument(
+            "--bg-color",
+            help="Background color (default: black)",
+            default="black"
+        )
+        parser.add_argument(
+            "--format",
+            help="Input file format (auto-detected if not specified)",
+            choices=["auto", "apnealizer", "shearwater", "garmin", "suunto", "manual"],
+            default="auto"
+        )
+
+        self.args = parser.parse_args()
+        
+        if not self.is_user_input_valid(self.args):
             return 1
 
-        divelog_parser: DiveLogParser
-        if args.source == "apnealizer":
-            divelog_parser = ApnealizerCsvParser()
-        elif args.source == "shearwater":
-            divelog_parser = ShearwaterXmlParser()
-        elif args.source == "garmin":
-            divelog_parser = GarminFitParser()
-        elif args.source == "suunto":
-            divelog_parser = SuuntoFitParser()
-        elif args.source == "manual":
-            divelog_parser = ManualCsvParser()
-        else:
-            print(f"Source {args.source} not supported.")
-            return 1
-
+        # Determine parser based on format or file extension
+        parser = None
         try:
-            divelog_parser.parse(file_path=args.input)
+            if self.args.format == "apnealizer" or self.args.input_file.endswith(".csv"):
+                parser = ApnealizerCsvParser(self.args.input_file)
+            elif self.args.format == "shearwater" or self.args.input_file.endswith(".xml"):
+                parser = ShearwaterXmlParser(self.args.input_file)
+            elif self.args.format == "garmin" or self.args.input_file.endswith(".fit"):
+                parser = GarminFitParser(self.args.input_file)
+            elif self.args.format == "suunto" or self.args.input_file.endswith(".fit"):
+                parser = SuuntoFitParser(self.args.input_file)
+            elif self.args.format == "manual" or self.args.input_file.endswith(".csv"):
+                parser = ManualCsvParser(self.args.input_file)
+            else:
+                print("Error: Could not determine file format", file=sys.stderr)
+                return 1
         except DiveLogParserError as e:
-            print(e)
+            print(f"Error parsing dive log: {str(e)}", file=sys.stderr)
             return 1
 
         return self.create_video(
-            divelog_parser=divelog_parser,
-            output_path=args.output,
-            decimal_places=args.decimal_places,
-            no_minus=args.no_minus,
-            font=args.font,
-            bg_color=args.bg_color,
+            parser,
+            self.args.output_file,
+            self.args.decimal_places,
+            self.args.font,
+            self.args.no_minus,
+            self.args.bg_color
         )
 
 
