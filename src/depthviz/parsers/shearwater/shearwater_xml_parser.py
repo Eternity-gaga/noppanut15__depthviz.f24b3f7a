@@ -196,8 +196,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             current_time = dive_log_record.find("currentTime")
-            if current_time is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
             time = msec_time / 1000
             return time
