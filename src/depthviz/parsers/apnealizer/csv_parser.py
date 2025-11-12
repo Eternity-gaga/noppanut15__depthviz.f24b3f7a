@@ -68,10 +68,11 @@ class ApnealizerCsvParser(DiveLogCsvParser):
         """
         return self.__time_data
 
-    def get_depth_data(self) -> list[float]:
+    def get_depth_data(self) ->list[float]:
         """
         Returns the depth data parsed from the CSV file.
         Returns:
             The depth data parsed from the CSV file.
         """
+        """TODO: Implement this function"""
         return self.__depth_data
