@@ -57,3 +57,4 @@ class DiveLogXmlParser(DiveLogParser):
         Returns:
         list[float]: The depth data parsed from the XML file.
         """
+        return [-1.0]
