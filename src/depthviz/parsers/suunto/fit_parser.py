@@ -75,14 +75,6 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
             )
         try:
-            selected_dive_idx = (
-                int(
-                    input(
-                        f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
-                    )
-                )
-                - 1
-            )
             print()
         except ValueError as e:
             raise DiveLogFitDiveNotFoundError(
