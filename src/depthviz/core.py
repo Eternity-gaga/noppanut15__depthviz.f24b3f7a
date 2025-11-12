@@ -72,9 +72,8 @@ class DepthReportVideoCreator:
         # Validate the background color
         self.__bg_color_validate()
 
-    def __clip_duration_in_seconds(
-        self, current_pos: int, time_data: list[float]
-    ) -> float:
+    def __clip_duration_in_seconds(self, current_pos: int, time_data: list[float]
+        ) ->float:
         """
         Returns the total duration of the video in seconds.
 
@@ -85,11 +84,15 @@ class DepthReportVideoCreator:
         Returns:
             The total duration of the video in seconds.
         """
-        if current_pos == len(time_data) - 1:
-            # If it's the last element, return the difference between the last two elements
-            return abs(time_data[current_pos] - time_data[current_pos - 1])
-        # Otherwise, return the difference between the current and next element
-        return abs(time_data[current_pos + 1] - time_data[current_pos])
+        if current_pos < len(time_data) - 1:
+            return time_data[current_pos + 1] - time_data[current_pos]
+        else:
+            # For the last clip, use the same duration as the previous clip
+            if len(time_data) > 1:
+                return time_data[-1] - time_data[-2]
+            else:
+                # If there's only one time point, default to 1 second
+                return 1.0
 
     def render_depth_report_video(
         self,
