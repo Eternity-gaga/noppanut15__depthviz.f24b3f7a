@@ -48,6 +48,7 @@ class DiveLogFitParser(DiveLogParser):
         Returns:
         list[float]: The time data parsed from the FIT file.
         """
+        return [0.0]
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
