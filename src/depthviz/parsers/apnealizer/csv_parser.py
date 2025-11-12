@@ -53,8 +53,6 @@ class ApnealizerCsvParser(DiveLogCsvParser):
                         raise DiveLogCsvInvalidHeaderError(
                             "Invalid CSV: Target header not found"
                         )
-            if not self.__depth_data or not self.__time_data:
-                raise EmptyFileError("Invalid CSV: File is empty")
         except FileNotFoundError as e:
             raise DiveLogFileNotFoundError(
                 f"Invalid CSV: File not found: {file_path}"
