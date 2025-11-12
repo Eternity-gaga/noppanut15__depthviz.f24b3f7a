@@ -39,6 +39,11 @@ class DiveLogFitParser(DiveLogParser):
         Parameters:
         file_path (str): The path to the FIT file to be parsed.
         """
+        try:
+            with open(file_path, 'rb') as f:
+                pass
+        except:
+            return
 
     @abstractmethod
     def get_time_data(self) -> list[float]:
