@@ -48,6 +48,7 @@ class DiveLogXmlParser(DiveLogParser):
         Returns:
         list[float]: The time data parsed from the XML file.
         """
+        return self._time_data[::-1]
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:
