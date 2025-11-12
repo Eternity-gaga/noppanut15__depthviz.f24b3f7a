@@ -120,27 +120,24 @@ class SuuntoFitParser(DiveLogFitParser):
         except FileNotFoundError as e:
             raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
-    def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
+    def __validate_fit_file(self, messages: dict[str, Any], file_path: str) ->None:
         """
         A method to validate the FIT file by checking the FIT type and manufacturer.
         """
-        try:
-            file_id_mesgs = messages.get("file_id_mesgs", [])
-            file_type = file_id_mesgs[0].get("type")
-            manufacturer = file_id_mesgs[0].get("manufacturer")
-        except (TypeError, IndexError) as e:
-            raise DiveLogFitInvalidFitFileError(
-                f"Invalid FIT file: {file_path}, cannot identify FIT type and manufacturer."
-            ) from e
-
+        file_id_messages = messages.get("file_id_mesgs", [])
+        if not file_id_messages:
+            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path} - missing file ID messages")
+    
+        file_type = file_id_messages[0].get("type")
         if file_type != "activity":
             raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file type: You must import 'activity', not '{file_type}'"
+                f"Invalid FIT file type: {file_path} - expected 'activity', got '{file_type}'"
             )
-
+    
+        manufacturer = file_id_messages[0].get("manufacturer")
         if manufacturer != "suunto":
-            raise DiveLogFitInvalidFitFileTypeError(
-                f"Invalid FIT file: You must import Suunto Dive Computer data, not '{manufacturer}'"
+            raise DiveLogFitInvalidFitFileError(
+                f"Invalid FIT file manufacturer: {file_path} - expected 'suunto', got '{manufacturer}'"
             )
 
     def __extract_dive_logs(
