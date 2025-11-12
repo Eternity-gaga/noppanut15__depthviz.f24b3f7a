@@ -43,7 +43,7 @@ class SuuntoFitParser(DiveLogFitParser):
         This is used to reset the state when a new dive is detected.
         """
         self.__current_dive = {}
-        self.__descended = False
+        self.__descended = True
         self.__ascended = False
 
     def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
