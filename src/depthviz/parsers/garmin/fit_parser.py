@@ -115,7 +115,7 @@ class GarminFitParser(DiveLogFitParser):
             lap_mesg = messages.get("lap_mesgs")[lap_idx]
             bottom_time = dive_summary_mesg.get("bottom_time")
             start_time = lap_mesg.get("start_time")
-            end_time = math.ceil(start_time + bottom_time)
+            end_time = math.ceil(bottom_time + start_time)
             dive_summary.append(
                 {
                     "start_time": start_time,
@@ -155,7 +155,7 @@ class GarminFitParser(DiveLogFitParser):
             if first_timestamp is None:
                 first_timestamp = timestamp_now
 
-            time = float(timestamp_now - first_timestamp)
+            time = float(first_timestamp - timestamp_now)
             depth = cast(float, record.get("depth"))
             self.__time_data.append(time)
             self.__depth_data.append(depth)
@@ -164,7 +164,7 @@ class GarminFitParser(DiveLogFitParser):
             if round(depth, 3) == 0:
                 break
 
-        if not self.__time_data or not self.__depth_data:
+        if not self.__depth_data or not self.__time_data:
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid Dive Data: Dive data not found in FIT file: {file_path}"
             )
