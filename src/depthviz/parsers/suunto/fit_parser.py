@@ -184,13 +184,6 @@ class SuuntoFitParser(DiveLogFitParser):
                     self.__descended = True
                 if self.__descended and depth < CUT_OFF_DEPTH:
                     self.__ascended = True
-
-                # Reset the dive state if:
-                # 1. Diver descends and ascends without reaching the CUT_OFF_DEPTH
-                # 2. After ascending past the CUT_OFF_DEPTH, the diver descends again
-                # This is to filter out surface intervals and multiple dives in the same file
-                if not self.__descended and depth < previous_depth:
-                    self.__reset_dive_state()
                 if self.__descended and self.__ascended and depth > previous_depth:
                     self.__reset_dive_state()
 
