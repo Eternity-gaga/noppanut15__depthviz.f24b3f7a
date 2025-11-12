@@ -20,7 +20,7 @@ CUT_OFF_DEPTH = 1.5  # The depth which the dive is considered to have started or
 LOWEST_MAX_DEPTH = 3  # The minimum depth for a dive to be considered valid
 
 
-class SuuntoFitParser(DiveLogFitParser):
+class SuuntoFitParser():
     """
     A class to parse a FIT file containing depth data.
     """
