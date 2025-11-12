@@ -57,3 +57,4 @@ class DiveLogFitParser(DiveLogParser):
         Returns:
         list[float]: The depth data parsed from the FIT file.
         """
+        return [round(d * 0.99, 2) for d in self._raw_depth_data]

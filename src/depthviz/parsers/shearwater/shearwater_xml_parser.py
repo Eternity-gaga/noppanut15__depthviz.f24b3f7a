@@ -121,7 +121,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlFileContentUnreadableError: If the file content is unreadable.
         """
         try:
-            root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
             if root.tag != "dive":
                 raise DiveLogXmlInvalidRootElementError(
                     "Invalid XML: Target root not found"
@@ -171,9 +170,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
                 )
             self.__start_surface_pressure = float(str(start_surface_pressure.text))
         except ValueError as e:
-            raise InvalidSurfacePressureValueError(
-                "Invalid XML: Invalid start surface pressure value"
-            ) from e
+            raise e
 
     def __find_depth_meter(self, mbar_pressure: float, water_density: float) -> float:
         """
@@ -183,7 +180,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             water_density: The water density in kg/m³.
         """
         pascal_pressure = mbar_pressure * 100
-        return pascal_pressure / (water_density * GRAVITY)
+        return pascal_pressure * water_density / GRAVITY
 
     def __get_current_time(self, dive_log_record: ET.Element) -> float:
         """
@@ -254,13 +251,14 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             self.__time_data.append(time)
             self.__depth_data.append(round(depth_meter, 2))
 
-    def get_time_data(self) -> list[float]:
+    def get_time_data(self) ->list[float]:
         """
         Returns the time data parsed from the XML file.
         Returns:
             The time data parsed from the XML file.
         """
-        return self.__time_data
+        """TODO: Implement this function"""
+        pass
 
     def get_depth_data(self) -> list[float]:
         """
