@@ -245,19 +245,22 @@ class DepthReportVideoCreator:
                 "make sure it's a valid font file (TrueType or OpenType font)."
             ) from e
 
-    def __bg_color_validate(self) -> None:
+    def __bg_color_validate(self) ->None:
         """
         Validates the background color.
         """
-        # Check if the background color is a valid color
         try:
+            # Test if the background color is valid by creating a minimal TextClip
             TextClip(
                 text="Test",
                 font=self.font,
-                font_size=self.fontsize,
+                font_size=1,
                 bg_color=self.bg_color,
+                size=(10, 10),
+                duration=0.1
             )
         except ValueError as e:
             raise DepthReportVideoCreatorError(
-                f"Invalid background color: {self.bg_color}"
+                f"Invalid background color: {self.bg_color}. "
+                "Please provide a valid color name or hex value."
             ) from e
