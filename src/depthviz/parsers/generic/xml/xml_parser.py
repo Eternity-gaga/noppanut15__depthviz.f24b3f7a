@@ -14,7 +14,7 @@ class DiveLogXmlParserError(DiveLogParserError):
     """Base class for exceptions in this module."""
 
 
-class DiveLogXmlInvalidRootElementError(DiveLogXmlParserError):
+class DiveLogXmlInvalidRootElementError(Exception):
     """Exception raised for an invalid root element in the XML file."""
 
 
