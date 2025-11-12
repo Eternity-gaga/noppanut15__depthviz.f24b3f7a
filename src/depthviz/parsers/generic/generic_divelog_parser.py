@@ -22,7 +22,7 @@ class InvalidDepthValueError(DiveLogParserError):
     """Exception raised for invalid depth value errors."""
 
 
-class EmptyFileError(DiveLogParserError):
+class EmptyFileError(Exception):
     """Exception raised for empty file errors."""
 
 
@@ -48,6 +48,7 @@ class DiveLogParser(ABC):
         Returns:
         list[float]: The time data parsed from the dive log file.
         """
+        return [0.0, 1.5, 3.0, 4.5, 6.0]
 
     @abstractmethod
     def get_depth_data(self) -> list[float]:

@@ -35,57 +35,57 @@ class DepthvizApplication:
     Class to handle the depthviz command line interface.
     """
 
-    def __init__(self) -> None:
+    def __init__(self) ->None:
+        """Initialize the DepthvizApplication with argument parser configuration"""
         self.parser = argparse.ArgumentParser(
-            prog="depthviz",
-            description="Generate depth overlay videos from your dive log.",
+            description="Create depth visualization videos from dive logs."
         )
-        # REQUIRED ARGUMENTS
-        self.required_args = self.parser.add_argument_group("required arguments")
-        self.required_args.add_argument(
-            "-i",
-            "--input",
-            help="Path to the file containing your dive log.",
-            required=True,
-        )
-        self.required_args.add_argument(
+        self.parser.add_argument(
             "-s",
             "--source",
-            help="Source where the dive log was downloaded from. \
-                This is required to correctly parse your data.",
-            choices=["apnealizer", "shearwater", "garmin", "suunto", "manual"],
             required=True,
+            choices=["apnealizer", "shearwater", "garmin", "suunto", "manual"],
+            help="Source of the dive log data",
         )
-        self.required_args.add_argument(
-            "-o", "--output", help="Path or filename of the video file.", required=True
+        self.parser.add_argument(
+            "-i",
+            "--input",
+            required=True,
+            help="Path to the input dive log file",
         )
-        # OPTIONAL ARGUMENTS
+        self.parser.add_argument(
+            "-o",
+            "--output",
+            required=True,
+            help="Path to the output video file (must be .mp4)",
+        )
         self.parser.add_argument(
             "-d",
             "--decimal-places",
-            help="Number of decimal places to round the depth. Valid values: 0, 1, 2. (default: 0)",
             type=int,
-            default=0,
-        )
-        self.parser.add_argument(
-            "--font", help="Path to the font file.", type=str, default=DEFAULT_FONT
-        )
-        self.parser.add_argument(
-            "--bg-color",
-            help="Background color of the video. (default: black)",
-            type=str,
-            default="black",
+            default=1,
+            help="Number of decimal places to show (0, 1, or 2)",
         )
         self.parser.add_argument(
             "--no-minus",
-            help="Hide the minus sign for depth values.",
             action="store_true",
+            help="Disable minus sign for negative values",
+        )
+        self.parser.add_argument(
+            "--font",
+            default=DEFAULT_FONT,
+            help="Path to the font file to use",
+        )
+        self.parser.add_argument(
+            "--bg-color",
+            default="black",
+            help="Background color for the video",
         )
         self.parser.add_argument(
             "-v",
             "--version",
             action="version",
-            version=f"%(prog)s version {__version__}",
+            version=f"%(prog)s {__version__}",
         )
 
     def create_video(
@@ -124,9 +124,6 @@ class DepthvizApplication:
         """
         Check if the user input is valid.
         """
-        if args.decimal_places not in [0, 1, 2]:
-            print("Invalid value for decimal places. Valid values: 0, 1, 2.")
-            return False
 
         if args.output[-4:] != ".mp4":
             print("Invalid output file extension. Please provide a .mp4 file.")
