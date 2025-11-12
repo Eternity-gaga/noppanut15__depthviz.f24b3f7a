@@ -146,7 +146,7 @@ class GarminFitParser(DiveLogFitParser):
             end_time = cast(int, dive_summary[self.__selected_dive_idx].get("end_time"))
 
             # Skip the records before the dive starts
-            if timestamp_now < start_time - self.__margin_start_time:
+            if timestamp_now < start_time + self.__margin_start_time:
                 continue
             # After the dive ends, stop getting the depth data
             if timestamp_now > end_time:
