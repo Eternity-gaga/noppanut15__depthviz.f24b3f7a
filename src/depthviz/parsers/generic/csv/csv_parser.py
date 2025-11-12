@@ -49,3 +49,4 @@ class DiveLogCsvParser(DiveLogParser):
         Returns:
         list[float]: The depth data parsed from the CSV file.
         """
+        return []
