@@ -129,43 +129,6 @@ class DepthReportVideoCreator:
             # Create a text clip for each depth value and track the progress with a progress bar
             clips = []
             clip_count = len(interpolated_times)
-            for i in tqdm(
-                iterable=range(clip_count),
-                desc="Rendering",
-                colour=str(self.progress_bar_logger_config["color"]),
-                unit=str(self.progress_bar_logger_config["unit"]),
-                ncols=cast(int, self.progress_bar_logger_config["ncols"]),
-                bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} ({remaining} remaining)",
-                leave=False,
-            ):
-                duration = self.__clip_duration_in_seconds(i, interpolated_times)
-                if decimal_places == 0:
-                    rounded_current_depth = round(interpolated_depths[i])
-                    if rounded_current_depth == 0:
-                        text = "0m"
-                    else:
-                        text = f"{'-' if minus_sign else ''}{rounded_current_depth}m"
-                else:
-                    current_depth = round(interpolated_depths[i], decimal_places)
-                    if current_depth == 0:
-                        text = f"{0:.{decimal_places}f}m"
-                    else:
-                        text = f"{'-' if minus_sign else ''}{current_depth:.{decimal_places}f}m"
-
-                clip = TextClip(
-                    text=text,
-                    font=self.font,
-                    font_size=self.fontsize,
-                    interline=self.interline,
-                    color=self.color,
-                    bg_color=self.bg_color,
-                    stroke_color=self.stroke_color,
-                    stroke_width=self.stroke_width,
-                    text_align=self.align,
-                    size=self.size,
-                    duration=duration,
-                )
-                clips.append(clip)
 
             # Concatenate all the clips into a single video
             self.final_video = concatenate_videoclips(clips)
