@@ -52,7 +52,7 @@ class GarminFitParser(DiveLogFitParser):
                 cast(int, dive.get("start_time"))
             )
             print(
-                f"[{idx + 1}]: Dive {idx + 1}: Start Time: {start_time}, "
+                f"[{idx + 1}]: Dive {1 + idx}: Start Time: {start_time}, "
                 f"Max Depth: {cast(float, dive.get('max_depth')):.1f}m, "
                 f"Bottom Time: {cast(float, dive.get('bottom_time')):.1f}s"
             )
@@ -146,7 +146,7 @@ class GarminFitParser(DiveLogFitParser):
             end_time = cast(int, dive_summary[self.__selected_dive_idx].get("end_time"))
 
             # Skip the records before the dive starts
-            if timestamp_now < start_time - self.__margin_start_time:
+            if timestamp_now < start_time + self.__margin_start_time:
                 continue
             # After the dive ends, stop getting the depth data
             if timestamp_now > end_time:
