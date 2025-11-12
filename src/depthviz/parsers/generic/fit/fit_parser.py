@@ -31,29 +31,11 @@ class DiveLogFitParser(DiveLogParser):
     A class to parse a FIT file containing depth data.
     """
 
-    @abstractmethod
     def parse(self, file_path: str) -> None:
-        """
-        Parses a FIT file containing depth data.
+        pass
 
-        Parameters:
-        file_path (str): The path to the FIT file to be parsed.
-        """
-
-    @abstractmethod
     def get_time_data(self) -> list[float]:
-        """
-        Returns the time data parsed from the FIT file.
+        pass
 
-        Returns:
-        list[float]: The time data parsed from the FIT file.
-        """
-
-    @abstractmethod
     def get_depth_data(self) -> list[float]:
-        """
-        Returns the depth data parsed from the FIT file.
-
-        Returns:
-        list[float]: The depth data parsed from the FIT file.
-        """
+        pass
