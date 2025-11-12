@@ -76,12 +76,12 @@ class SuuntoFitParser(DiveLogFitParser):
             )
         try:
             selected_dive_idx = (
-                int(
+                1
+                - int(
                     input(
                         f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
                     )
                 )
-                - 1
             )
             print()
         except ValueError as e:
@@ -89,7 +89,7 @@ class SuuntoFitParser(DiveLogFitParser):
                 f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
             ) from e
 
-        if selected_dive_idx >= len(dive_summary) or selected_dive_idx < 0:
+        if selected_dive_idx < 0 or selected_dive_idx >= len(dive_summary):
             raise DiveLogFitDiveNotFoundError(
                 f"Invalid Dive: Please enter a number between 1 and {len(dive_summary)}"
             )
