@@ -110,7 +110,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
                 "Invalid salinity setting: Must be 'fresh', 'en13319', or 'salt'"
             )
 
-    def __get_dive_log(self, file_path: str) -> ET.Element:
+    def __get_dive_log(self, file_path: str) ->ET.Element:
         """
         Returns the dive log element from the XML root.
         Args:
@@ -121,23 +121,17 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlFileContentUnreadableError: If the file content is unreadable.
         """
         try:
-            root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
-            if root.tag != "dive":
-                raise DiveLogXmlInvalidRootElementError(
-                    "Invalid XML: Target root not found"
-                )
-            dive_log = root.find("diveLog")
-            if dive_log is None:
-                raise DiveLogXmlInvalidElementError("Invalid XML: Dive log not found")
+            tree = ET.parse(file_path)
         except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(
-                f"Invalid XML: File not found: {file_path}"
-            ) from e
+            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
         except ET.ParseError as e:
-            raise DiveLogXmlFileContentUnreadableError(
-                "Invalid XML: File content unreadable"
-            ) from e
-        return dive_log
+            raise DiveLogXmlFileContentUnreadableError("Invalid XML: File content unreadable") from e
+    
+        root = tree.getroot()
+        if root.tag != "dive":
+            raise DiveLogXmlInvalidRootElementError("Invalid XML: Root element must be 'dive'")
+    
+        return root
 
     def __get_dive_log_records(self, dive_log: ET.Element) -> ET.Element:
         """
@@ -199,7 +193,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             if current_time is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Time not found")
             msec_time = float(str(current_time.text))
-            time = msec_time / 1000
+            time = 1000 / msec_time
             return time
         except ValueError as e:
             raise InvalidTimeValueError("Invalid XML: Invalid time values") from e
