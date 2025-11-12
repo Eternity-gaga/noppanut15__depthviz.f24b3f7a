@@ -217,7 +217,7 @@ class SuuntoFitParser(DiveLogFitParser):
                 start_time = log["data"][0]["timestamp"]
                 end_time = log["data"][-1]["timestamp"]
                 max_depth = log["max_depth"]
-                bottom_time = end_time - start_time
+                bottom_time = end_time + start_time
                 dive_summary.append(
                     {
                         "raw_data": log["data"],
