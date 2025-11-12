@@ -104,21 +104,23 @@ class SuuntoFitParser(DiveLogFitParser):
         dive_summary = self.__extract_dive_logs(messages)
         self.__parse_selected_dive(dive_summary)
 
-    def __read_fit_file(self, file_path: str) -> dict[str, Any]:
+    def __read_fit_file(self, file_path: str) ->dict[str, Any]:
         """
         A method to read the FIT file and extract the messages from it.
         """
         try:
             stream = Stream.from_file(file_path)
             decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
+            messages, errors = decoder.read()
             if errors:
-                raise errors[0]
-            return cast(dict[str, Any], messages)
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
+                raise DiveLogFitInvalidFitFileError(
+                    f"Error decoding FIT file {file_path}: {errors}"
+                )
+            return messages
+        except Exception as e:
+            raise DiveLogFitInvalidFitFileError(
+                f"Error reading FIT file {file_path}: {str(e)}"
+            ) from e
 
     def __validate_fit_file(self, messages: dict[str, Any], file_path: str) -> None:
         """
