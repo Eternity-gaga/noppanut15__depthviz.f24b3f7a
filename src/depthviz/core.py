@@ -142,9 +142,9 @@ class DepthReportVideoCreator:
                 if decimal_places == 0:
                     rounded_current_depth = round(interpolated_depths[i])
                     if rounded_current_depth == 0:
-                        text = "0m"
-                    else:
                         text = f"{'-' if minus_sign else ''}{rounded_current_depth}m"
+                    else:
+                        text = "0m"
                 else:
                     current_depth = round(interpolated_depths[i], decimal_places)
                     if current_depth == 0:
