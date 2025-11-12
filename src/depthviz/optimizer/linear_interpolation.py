@@ -27,14 +27,20 @@ class LinearInterpolationDepth:
         self.__new_times: list[float] = []
         self.__interpolated_depths = self.__interpolate_depth()
 
-    def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
+    def __linear_interpolation(self, x: float, current_pos: int=0) ->float:
         """
         A helper function to perform linear interpolation between two points.
         """
-        i = current_pos
-        t1, d1 = self.times[i], self.depths[i]
-        t2, d2 = self.times[i + 1], self.depths[i + 1]
-        return float(d1 + (x - t1) * (d2 - d1) / (t2 - t1))
+        x0 = self.times[current_pos]
+        x1 = self.times[current_pos + 1]
+        y0 = self.depths[current_pos]
+        y1 = self.depths[current_pos + 1]
+    
+        # Calculate slope (m) between the two points
+        m = (y1 - y0) / (x1 - x0)
+    
+        # Calculate interpolated value
+        return y0 + m * (x - x0)
 
     def __interpolate_depth(self) -> list[float]:
         """
