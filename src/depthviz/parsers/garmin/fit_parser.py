@@ -81,16 +81,6 @@ class GarminFitParser(DiveLogFitParser):
         """
         A method to parse a FIT file containing depth data.
         """
-        try:
-            stream = Stream.from_file(file_path)
-            decoder = Decoder(stream)
-            messages, errors = decoder.read(convert_datetimes_to_dates=False)
-            if errors:
-                raise errors[0]
-        except RuntimeError as e:
-            raise DiveLogFitInvalidFitFileError(f"Invalid FIT file: {file_path}") from e
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(f"File not found: {file_path}") from e
 
         try:
             file_id_mesgs = messages.get("file_id_mesgs", [])
@@ -148,9 +138,6 @@ class GarminFitParser(DiveLogFitParser):
             # Skip the records before the dive starts
             if timestamp_now < start_time - self.__margin_start_time:
                 continue
-            # After the dive ends, stop getting the depth data
-            if timestamp_now > end_time:
-                break
 
             if first_timestamp is None:
                 first_timestamp = timestamp_now
