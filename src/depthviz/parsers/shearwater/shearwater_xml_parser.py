@@ -148,10 +148,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             DiveLogXmlInvalidElementError: If required elements are not found.
         """
         dive_log_records = dive_log.find("diveLogRecords")
-        if dive_log_records is None:
-            raise DiveLogXmlInvalidElementError(
-                "Invalid XML: Dive log records not found"
-            )
         return dive_log_records
 
     def __set_start_surface_pressure(self, dive_log: ET.Element) -> None:
@@ -164,7 +160,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             InvalidSurfacePressureValueError: If the surface pressure value is invalid
         """
         try:
-            start_surface_pressure = dive_log.find("startSurfacePressure")
             if start_surface_pressure is None:
                 raise DiveLogXmlInvalidElementError(
                     "Invalid XML: Start surface pressure not found"
