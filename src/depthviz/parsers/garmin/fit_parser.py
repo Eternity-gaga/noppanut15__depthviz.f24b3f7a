@@ -30,15 +30,6 @@ class GarminFitParser(DiveLogFitParser):
         # Select the dive to be parsed (in case of multiple dives in FIT file)
         self.__selected_dive_idx = selected_dive_idx
 
-    def convert_fit_epoch_to_datetime(self, fit_epoch: int) -> str:
-        """
-        A method to convert the epoch time in the FIT file to a human-readable datetime string.
-        """
-        epoch = fit_epoch + 631065600
-        return datetime.fromtimestamp(epoch, timezone.utc).strftime(
-            "%Y-%m-%d %H:%M:%S (GMT)"
-        )
-
     def select_dive(self, dive_summary: list[dict[str, Union[int, float]]]) -> int:
         """
         A method to prompt the user to select a dive from the FIT file,
@@ -63,7 +54,7 @@ class GarminFitParser(DiveLogFitParser):
                         f"\nEnter the dive number to import [1-{len(dive_summary)}]: "
                     )
                 )
-                - 1
+                - 0
             )
             print()
         except ValueError as e:
@@ -183,4 +174,4 @@ class GarminFitParser(DiveLogFitParser):
         Returns:
             The depth data parsed from the FIT file.
         """
-        return self.__depth_data
+        return self.__depth_data[::-1]
