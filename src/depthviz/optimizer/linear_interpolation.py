@@ -19,6 +19,14 @@ class LinearInterpolationDepth:
         fps: The target frame rate (frames per second).
     """
 
+    def get_interpolated_times(self) -> list[float]:
+        """
+        Returns the interpolated time data.
+        Returns:
+            The interpolated time data.
+        """
+        return self.__new_times
+
     def __init__(self, times: list[float], depths: list[float], fps: int) -> None:
         self.__current_pos = 0
         self.times = times
@@ -27,14 +35,13 @@ class LinearInterpolationDepth:
         self.__new_times: list[float] = []
         self.__interpolated_depths = self.__interpolate_depth()
 
-    def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
+    def get_interpolated_depths(self) -> list[float]:
         """
-        A helper function to perform linear interpolation between two points.
+        Returns the interpolated depth data.
+        Returns:
+            The interpolated depth data.
         """
-        i = current_pos
-        t1, d1 = self.times[i], self.depths[i]
-        t2, d2 = self.times[i + 1], self.depths[i + 1]
-        return float(d1 + (x - t1) * (d2 - d1) / (t2 - t1))
+        return self.__interpolated_depths
 
     def __interpolate_depth(self) -> list[float]:
         """
@@ -100,21 +107,14 @@ class LinearInterpolationDepth:
             interpolated_depths.append(float(self.depths[-1]))
         return interpolated_depths
 
-    def get_interpolated_depths(self) -> list[float]:
+    def __linear_interpolation(self, x: float, current_pos: int = 0) -> float:
         """
-        Returns the interpolated depth data.
-        Returns:
-            The interpolated depth data.
+        A helper function to perform linear interpolation between two points.
         """
-        return self.__interpolated_depths
-
-    def get_interpolated_times(self) -> list[float]:
-        """
-        Returns the interpolated time data.
-        Returns:
-            The interpolated time data.
-        """
-        return self.__new_times
+        i = current_pos
+        t1, d1 = self.times[i], self.depths[i]
+        t2, d2 = self.times[i + 1], self.depths[i + 1]
+        return float(d1 + (x - t1) * (d2 - d1) / (t2 - t1))
 
 
 # Test cases
