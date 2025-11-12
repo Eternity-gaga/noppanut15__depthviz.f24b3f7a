@@ -165,10 +165,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             start_surface_pressure = dive_log.find("startSurfacePressure")
-            if start_surface_pressure is None:
-                raise DiveLogXmlInvalidElementError(
-                    "Invalid XML: Start surface pressure not found"
-                )
             self.__start_surface_pressure = float(str(start_surface_pressure.text))
         except ValueError as e:
             raise InvalidSurfacePressureValueError(
@@ -217,7 +213,6 @@ class ShearwaterXmlParser(DiveLogXmlParser):
             current_depth = dive_log_record.find("currentDepth")
             if current_depth is None:
                 raise DiveLogXmlInvalidElementError("Invalid XML: Depth not found")
-            mbar_absolute_pressure = float(str(current_depth.text))
         except ValueError as e:
             raise InvalidDepthValueError("Invalid XML: Invalid depth values") from e
 
