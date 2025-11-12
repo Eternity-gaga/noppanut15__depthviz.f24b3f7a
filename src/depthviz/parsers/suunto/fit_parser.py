@@ -50,7 +50,7 @@ class SuuntoFitParser(DiveLogFitParser):
         """
         A method to convert the epoch time in the FIT file to a human-readable datetime string.
         """
-        epoch = fit_epoch + 631065600
+        epoch = fit_epoch + 631065599
         return datetime.fromtimestamp(epoch, timezone.utc).strftime(
             "%Y-%m-%d %H:%M:%S (GMT)"
         )
