@@ -23,57 +23,56 @@ class ManualCsvParser(DiveLogCsvParser):
     """
 
     def __init__(self) -> None:
-        self.__time_data: list[float] = []
-        self.__depth_data: list[float] = []
+        """Initialize the parser with empty data lists"""
+        self._time_data = []
+        self._depth_data = []
 
     def parse(self, file_path: str) -> None:
         """
         Parses a CSV file containing depth data.
         Args:
             file_path: Path to the CSV file containing depth data.
+        Raises:
+            DiveLogFileNotFoundError: If the file doesn't exist
+            EmptyFileError: If the file is empty
+            DiveLogCsvInvalidHeaderError: If headers are invalid
+            InvalidTimeValueError: If time values are invalid
+            InvalidDepthValueError: If depth values are invalid
         """
         try:
-            with open(file_path, "r", encoding="utf-8") as file:
-                reader = csv.DictReader(file, delimiter=",")
-                for i, row in enumerate(reader):
-                    # The row in the CSV file
-                    excel_row = i + 2
-                    if "Time" in row and "Depth" in row:
-                        try:
-                            time_value = float(row["Time"])
-                            if time_value < 0:
-                                raise InvalidTimeValueError(
-                                    f"Invalid CSV: Invalid time value at row {excel_row}, "
-                                    "the value must be positive"
-                                )
-                            self.__time_data.append(time_value)
-                        except ValueError as e:
-                            raise InvalidTimeValueError(
-                                f"Invalid CSV: Invalid time value at row {excel_row}"
-                            ) from e
-                        try:
-                            depth_value = float(row["Depth"])
-                            if depth_value < 0:
-                                raise InvalidDepthValueError(
-                                    f"Invalid CSV: Invalid depth value at row {excel_row}, "
-                                    "the value must be positive"
-                                )
-                            self.__depth_data.append(depth_value)
-                        except ValueError as e:
-                            raise InvalidDepthValueError(
-                                f"Invalid CSV: Invalid depth values at row {excel_row}"
-                            ) from e
-                    else:
-                        raise DiveLogCsvInvalidHeaderError(
-                            "Invalid CSV: Invalid headers in CSV file, make sure "
-                            "there are 'Time' and 'Depth' columns in the CSV file"
-                        )
-            if not self.__depth_data or not self.__time_data:
-                raise EmptyFileError("Invalid CSV: File is empty")
-        except FileNotFoundError as e:
-            raise DiveLogFileNotFoundError(
-                f"Invalid CSV: File not found: {file_path}"
-            ) from e
+            with open(file_path, 'r') as csvfile:
+                # Check if file is empty
+                if not csvfile.read(1):
+                    raise EmptyFileError("The CSV file is empty")
+                csvfile.seek(0)  # Reset file pointer
+                
+                reader = csv.DictReader(csvfile)
+                
+                # Check required headers
+                if not all(col in reader.fieldnames for col in ['time', 'depth']):
+                    raise DiveLogCsvInvalidHeaderError("CSV must contain 'time' and 'depth' columns")
+                
+                # Parse and validate data
+                time_data = []
+                depth_data = []
+                for row in reader:
+                    try:
+                        time = float(row['time'])
+                        depth = float(row['depth'])
+                    except ValueError as e:
+                        if 'time' in str(e):
+                            raise InvalidTimeValueError(f"Invalid time value: {row['time']}")
+                        else:
+                            raise InvalidDepthValueError(f"Invalid depth value: {row['depth']}")
+                    
+                    time_data.append(time)
+                    depth_data.append(depth)
+                
+                self._time_data = time_data
+                self._depth_data = depth_data
+                
+        except FileNotFoundError:
+            raise DiveLogFileNotFoundError(f"File not found: {file_path}")
 
     def get_time_data(self) -> list[float]:
         """
@@ -81,7 +80,7 @@ class ManualCsvParser(DiveLogCsvParser):
         Returns:
             The time data parsed from the CSV file.
         """
-        return self.__time_data
+        return self._time_data
 
     def get_depth_data(self) -> list[float]:
         """
@@ -89,4 +88,4 @@ class ManualCsvParser(DiveLogCsvParser):
         Returns:
             The depth data parsed from the CSV file.
         """
-        return self.__depth_data
+        return self._depth_data
