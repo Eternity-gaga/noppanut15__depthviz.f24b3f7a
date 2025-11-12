@@ -14,7 +14,7 @@ class DiveLogXmlParserError(DiveLogParserError):
     """Base class for exceptions in this module."""
 
 
-class DiveLogXmlInvalidRootElementError(DiveLogXmlParserError):
+class DiveLogXmlInvalidRootElementError(Exception):
     """Exception raised for an invalid root element in the XML file."""
 
 
@@ -32,13 +32,15 @@ class DiveLogXmlParser(DiveLogParser):
     """
 
     @abstractmethod
-    def parse(self, file_path: str) -> None:
+    def parse(self, file_path: str) ->None:
         """
         Parses a XML file containing depth data.
 
         Parameters:
         file_path (str): The path to the XML file to be parsed.
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def get_time_data(self) -> list[float]:
