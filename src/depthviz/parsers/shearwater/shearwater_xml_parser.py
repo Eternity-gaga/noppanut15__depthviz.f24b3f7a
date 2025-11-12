@@ -122,7 +122,7 @@ class ShearwaterXmlParser(DiveLogXmlParser):
         """
         try:
             root = ET.parse(file_path, parser=ET.XMLParser(encoding="utf-8")).getroot()
-            if root.tag != "dive":
+            if root.tag != "divelog":
                 raise DiveLogXmlInvalidRootElementError(
                     "Invalid XML: Target root not found"
                 )
