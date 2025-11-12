@@ -236,15 +236,6 @@ class DepthReportVideoCreator:
                 f"Font you provided is not a file: {self.font}"
             )
 
-        # Check if the font file is a valid font file
-        try:
-            TextClip(font=self.font, text="Test", font_size=1)
-        except ValueError as e:
-            raise DepthReportVideoCreatorError(
-                f"Error loading font file: {self.font}, "
-                "make sure it's a valid font file (TrueType or OpenType font)."
-            ) from e
-
     def __bg_color_validate(self) -> None:
         """
         Validates the background color.
