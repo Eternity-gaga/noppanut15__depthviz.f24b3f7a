@@ -36,6 +36,44 @@ class DepthReportVideoCreator:
     Class to create a video that reports the depth in meters from an array input.
     """
 
+    def save(self, path: str) -> None:
+        """
+        Saves the video to a file.
+
+        Args:
+            path: The path to save the video (expected file format: .mp4).
+        """
+        parent_dir = os.path.dirname(path)
+        if parent_dir == "":
+            parent_dir = "./"
+        if os.path.exists(parent_dir):
+            if os.path.isdir(path):
+                raise NameError(
+                    f"{path} is a directory, please add a file name to the path. \
+                        (e.g., path/to/mydepth_video.mp4)"
+                )
+            if self.final_video is not None:
+                if not path.endswith(".mp4"):
+                    raise VideoFormatError(
+                        "Invalid file format: The file format must be .mp4"
+                    )
+                self.final_video.write_videofile(
+                    path,
+                    fps=self.fps,
+                    logger=DepthVizProgessBarLogger(
+                        description="Exporting",
+                        unit=self.progress_bar_logger_config["unit"],
+                        color=self.progress_bar_logger_config["color"],
+                        ncols=self.progress_bar_logger_config["ncols"],
+                    ),
+                )
+            else:
+                raise VideoNotRenderError(
+                    "Cannot save video because it has not been rendered yet."
+                )
+        else:
+            raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
+
     def __init__(
         self,
         font: str = DEFAULT_FONT,
@@ -71,25 +109,6 @@ class DepthReportVideoCreator:
 
         # Validate the background color
         self.__bg_color_validate()
-
-    def __clip_duration_in_seconds(
-        self, current_pos: int, time_data: list[float]
-    ) -> float:
-        """
-        Returns the total duration of the video in seconds.
-
-        Args:
-            current_pos: The current position in the array.
-            time_data: An array of time values in seconds.
-
-        Returns:
-            The total duration of the video in seconds.
-        """
-        if current_pos == len(time_data) - 1:
-            # If it's the last element, return the difference between the last two elements
-            return abs(time_data[current_pos] - time_data[current_pos - 1])
-        # Otherwise, return the difference between the current and next element
-        return abs(time_data[current_pos + 1] - time_data[current_pos])
 
     def render_depth_report_video(
         self,
@@ -172,44 +191,6 @@ class DepthReportVideoCreator:
         except LinearInterpolationDepthError as e:
             raise DepthReportVideoCreatorError(f"Interpolation Error; ({e})") from e
 
-    def save(self, path: str) -> None:
-        """
-        Saves the video to a file.
-
-        Args:
-            path: The path to save the video (expected file format: .mp4).
-        """
-        parent_dir = os.path.dirname(path)
-        if parent_dir == "":
-            parent_dir = "./"
-        if os.path.exists(parent_dir):
-            if os.path.isdir(path):
-                raise NameError(
-                    f"{path} is a directory, please add a file name to the path. \
-                        (e.g., path/to/mydepth_video.mp4)"
-                )
-            if self.final_video is not None:
-                if not path.endswith(".mp4"):
-                    raise VideoFormatError(
-                        "Invalid file format: The file format must be .mp4"
-                    )
-                self.final_video.write_videofile(
-                    path,
-                    fps=self.fps,
-                    logger=DepthVizProgessBarLogger(
-                        description="Exporting",
-                        unit=self.progress_bar_logger_config["unit"],
-                        color=self.progress_bar_logger_config["color"],
-                        ncols=self.progress_bar_logger_config["ncols"],
-                    ),
-                )
-            else:
-                raise VideoNotRenderError(
-                    "Cannot save video because it has not been rendered yet."
-                )
-        else:
-            raise FileNotFoundError(f"Parent directory does not exist: {parent_dir}")
-
     def get_video(self) -> VideoClip:
         """
         Returns the processed video.
@@ -261,3 +242,22 @@ class DepthReportVideoCreator:
             raise DepthReportVideoCreatorError(
                 f"Invalid background color: {self.bg_color}"
             ) from e
+
+    def __clip_duration_in_seconds(
+        self, current_pos: int, time_data: list[float]
+    ) -> float:
+        """
+        Returns the total duration of the video in seconds.
+
+        Args:
+            current_pos: The current position in the array.
+            time_data: An array of time values in seconds.
+
+        Returns:
+            The total duration of the video in seconds.
+        """
+        if current_pos == len(time_data) - 1:
+            # If it's the last element, return the difference between the last two elements
+            return abs(time_data[current_pos] - time_data[current_pos - 1])
+        # Otherwise, return the difference between the current and next element
+        return abs(time_data[current_pos + 1] - time_data[current_pos])
