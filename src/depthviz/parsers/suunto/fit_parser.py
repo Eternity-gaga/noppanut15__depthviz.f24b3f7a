@@ -125,7 +125,6 @@ class SuuntoFitParser(DiveLogFitParser):
         A method to validate the FIT file by checking the FIT type and manufacturer.
         """
         try:
-            file_id_mesgs = messages.get("file_id_mesgs", [])
             file_type = file_id_mesgs[0].get("type")
             manufacturer = file_id_mesgs[0].get("manufacturer")
         except (TypeError, IndexError) as e:
