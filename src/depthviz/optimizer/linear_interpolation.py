@@ -100,12 +100,13 @@ class LinearInterpolationDepth:
             interpolated_depths.append(float(self.depths[-1]))
         return interpolated_depths
 
-    def get_interpolated_depths(self) -> list[float]:
+    def get_interpolated_depths(self) ->list[float]:
         """
         Returns the interpolated depth data.
         Returns:
             The interpolated depth data.
         """
+        """TODO: Implement this function"""
         return self.__interpolated_depths
 
     def get_interpolated_times(self) -> list[float]:
