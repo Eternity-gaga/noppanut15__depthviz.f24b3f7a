@@ -120,18 +120,35 @@ class DepthvizApplication:
         print(f"Video successfully created: {output_path}")
         return 0
 
-    def is_user_input_valid(self, args: argparse.Namespace) -> bool:
+    def is_user_input_valid(self, args: argparse.Namespace) ->bool:
         """
         Check if the user input is valid.
         """
+        # Check decimal places
         if args.decimal_places not in [0, 1, 2]:
-            print("Invalid value for decimal places. Valid values: 0, 1, 2.")
+            print("Error: decimal-places must be 0, 1, or 2")
             return False
-
-        if args.output[-4:] != ".mp4":
-            print("Invalid output file extension. Please provide a .mp4 file.")
+    
+        # Check input file exists
+        try:
+            with open(args.input, 'r'):
+                pass
+        except IOError:
+            print(f"Error: Input file '{args.input}' does not exist or is not readable")
             return False
-
+    
+        # Check output directory exists
+        import os
+        output_dir = os.path.dirname(os.path.abspath(args.output))
+        if output_dir and not os.path.exists(output_dir):
+            print(f"Error: Output directory '{output_dir}' does not exist")
+            return False
+    
+        # Check custom font exists if specified
+        if args.font != DEFAULT_FONT and not os.path.exists(args.font):
+            print(f"Error: Font file '{args.font}' does not exist")
+            return False
+    
         return True
 
     def main(self) -> int:
