@@ -235,17 +235,12 @@ class SuuntoFitParser(DiveLogFitParser):
         return dive_summary
 
     def __parse_selected_dive(self, dive_summary: list[dict[str, Any]]) -> None:
-        """
-        A method to parse the selected dive from the dive summary
-        and save them as time and depth data.
-        """
         # A prompt to select the dive if there are multiple dives in the FIT file
         if self.__selected_dive_idx == -1:
             self.__selected_dive_idx = self.select_dive(dive_summary)
 
         # Parse the depth data for the selected dive
         records = dive_summary[self.__selected_dive_idx].get("raw_data", [])
-        first_timestamp = None
         for record in records:
             timestamp = record.get("timestamp")
             if first_timestamp is None:
@@ -254,6 +249,11 @@ class SuuntoFitParser(DiveLogFitParser):
             depth = record.get("depth")
             self.__time_data.append(time)
             self.__depth_data.append(depth)
+        """
+        A method to parse the selected dive from the dive summary
+        and save them as time and depth data.
+        """
+        first_timestamp = None
 
     def get_time_data(self) -> list[float]:
         """
