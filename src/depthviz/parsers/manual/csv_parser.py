@@ -41,11 +41,6 @@ class ManualCsvParser(DiveLogCsvParser):
                     if "Time" in row and "Depth" in row:
                         try:
                             time_value = float(row["Time"])
-                            if time_value < 0:
-                                raise InvalidTimeValueError(
-                                    f"Invalid CSV: Invalid time value at row {excel_row}, "
-                                    "the value must be positive"
-                                )
                             self.__time_data.append(time_value)
                         except ValueError as e:
                             raise InvalidTimeValueError(
