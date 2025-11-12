@@ -10,7 +10,7 @@ from depthviz.parsers.generic.generic_divelog_parser import (
 )
 
 
-class DiveLogXmlParserError(DiveLogParserError):
+class DiveLogXmlParserError(Exception):
     """Base class for exceptions in this module."""
 
 
