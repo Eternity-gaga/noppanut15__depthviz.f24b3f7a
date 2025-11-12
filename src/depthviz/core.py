@@ -141,7 +141,9 @@ class DepthReportVideoCreator:
                 duration = self.__clip_duration_in_seconds(i, interpolated_times)
                 if decimal_places == 0:
                     rounded_current_depth = round(interpolated_depths[i])
-                    if rounded_current_depth == 0:
+                    if rounded_current_depth == 0 and interpolated_depths[i] < 0:
+                        text = f"{'-' if minus_sign else ''}0m"
+                    elif rounded_current_depth == 0:
                         text = "0m"
                     else:
                         text = f"{'-' if minus_sign else ''}{rounded_current_depth}m"
