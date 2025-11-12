@@ -14,7 +14,7 @@ class DiveLogXmlParserError(DiveLogParserError):
     """Base class for exceptions in this module."""
 
 
-class DiveLogXmlInvalidRootElementError(DiveLogXmlParserError):
+class DiveLogXmlInvalidRootElementError(Exception):
     """Exception raised for an invalid root element in the XML file."""
 
 
@@ -57,3 +57,4 @@ class DiveLogXmlParser(DiveLogParser):
         Returns:
         list[float]: The depth data parsed from the XML file.
         """
+        return [-1.0]
