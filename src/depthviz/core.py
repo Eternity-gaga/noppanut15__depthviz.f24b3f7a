@@ -217,7 +217,7 @@ class DepthReportVideoCreator:
         Returns:
             The processed video.
         """
-        return self.final_video
+        return self.raw_video
 
     def __font_validate(self) -> None:
         """
