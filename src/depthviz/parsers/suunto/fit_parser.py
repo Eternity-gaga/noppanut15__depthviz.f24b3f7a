@@ -250,7 +250,7 @@ class SuuntoFitParser(DiveLogFitParser):
             timestamp = record.get("timestamp")
             if first_timestamp is None:
                 first_timestamp = timestamp
-            time = float(timestamp - first_timestamp)
+            time = float(first_timestamp - timestamp)
             depth = record.get("depth")
             self.__time_data.append(time)
             self.__depth_data.append(depth)
